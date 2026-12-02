@@ -1,0 +1,100 @@
+WinGet Update-Center  V.1.2
+===========================
+
+Kleines Tool fuer Windows 10/11, das installierte Programme ueber winget auf
+Updates prueft, sie im Browser als Uebersicht anzeigt und ausgewaehlte Updates
+erst nach Bestaetigung installiert.
+
+
+VORAUSSETZUNGEN
+---------------
+- Windows 10 (ab 1809) oder Windows 11
+- winget ("App-Installer" aus dem Microsoft Store, unter Windows 11 meist vorinstalliert)
+  Pruefen: Eingabeaufforderung oeffnen und "winget --version" eingeben.
+- Keine weitere Installation noetig. Das Tool nutzt das in Windows enthaltene PowerShell.
+
+
+STARTEN
+-------
+1. Den ganzen Ordner an einen beliebigen Ort kopieren (z. B. Dokumente).
+   Wurde er als ZIP verschickt: zuerst entpacken (Rechtsklick > "Alle extrahieren"),
+   nicht direkt aus dem ZIP starten.
+2. Optional, aber empfohlen: Doppelklick auf "Desktop-Verknuepfung-erstellen.cmd".
+   Danach liegt auf dem Desktop die Verknuepfung "WinGet Update-Center".
+   (Wird der Ordner spaeter verschoben, diese Datei einfach noch einmal ausfuehren.)
+3. Starten per Doppelklick auf die Desktop-Verknuepfung oder auf "Start-WingetUpdater.cmd".
+4. Es startet der lokale Server (bei der Desktop-Verknuepfung als minimiertes Fenster
+   in der Taskleiste) und danach automatisch der Browser mit http://localhost:8765/
+   Laeuft das Tool bereits, oeffnet ein erneuter Start einfach wieder die Seite.
+
+Hinweis: Beim ersten Start kann Windows SmartScreen warnen, weil die Datei aus dem
+Internet bzw. per Mail stammt. Dann "Weitere Informationen" > "Trotzdem ausfuehren".
+
+
+BEDIENUNG
+---------
+- Beim Start wird automatisch nach Updates gesucht ("Nach Updates suchen" fuer erneute Suche).
+- Updates per Haekchen auswaehlen > "Ausgewaehlte installieren" > im Dialog bestaetigen.
+  Manche Installer fragen zusaetzlich per Windows-Benutzerkontensteuerung (UAC) nach.
+- Nach der Installation wird automatisch erneut gesucht.
+- "Unbekannte Versionen einbeziehen": zeigt auch Programme, deren installierte
+  Version winget nicht ermitteln kann (entspricht --include-unknown).
+  Nach dem Umschalten erscheint ein Hinweis, dass die Liste nicht mehr aktuell ist;
+  mit "Nach Updates suchen" wird sie passend zur Option neu geladen.
+  Hinweis: Pakete mit "(nur entfernen)" im Namen lassen sich von winget oft nicht
+  sauber aktualisieren. Solche Eintraege am besten auf die Blockliste setzen.
+- "Still installieren": Installer laufen ohne eigene Fenster (entspricht --silent).
+- Blockliste: Mit "Zur Blockliste hinzufuegen" / "Von Blockliste entfernen" lassen sich
+  Pakete dauerhaft aus- bzw. wieder einblenden. Gespeichert wird in blocklist.json.
+
+
+BEENDEN
+-------
+Button "Beenden" auf der Seite oder das Konsolenfenster (ggf. in der Taskleiste) schliessen.
+Wird nur der Browser-Tab geschlossen, laeuft der Server weiter; die Seite ist dann
+weiterhin unter http://localhost:8765/ erreichbar.
+
+
+DATEIEN
+-------
+Start-WingetUpdater.cmd   Startdatei (Doppelklick)
+Desktop-Verknuepfung-erstellen.cmd   Legt die Desktop-Verknuepfung an
+WingetUpdater.ps1         Lokaler Server, ruft winget auf
+index.html                Oberflaeche im Browser
+blocklist.json            Ausgeblendete Pakete (wird vom Tool verwaltet)
+LIESMICH.txt              Diese Anleitung
+CHANGELOG.txt             Aenderungen je Version
+
+Alle Dateien muessen im selben Ordner liegen.
+
+
+SICHERHEIT
+----------
+- Der Server ist nur auf dem eigenen PC erreichbar (localhost), nicht im Netzwerk.
+- Jeder Aufruf benoetigt einen Zufallsschluessel, der bei jedem Start neu erzeugt wird.
+  Fremde Webseiten koennen das Tool dadurch nicht fernsteuern.
+- Installiert wird nur, was winget selbst als Update gemeldet hat, und nur nach Bestaetigung.
+
+
+VERSIONEN
+---------
+V.1.2   Fehler behoben: Pakete mit unbekannter installierter Version ("Unknown")
+        lassen sich jetzt installieren (--include-unknown wird auch beim
+        Installieren uebergeben).
+V.1.1   Hinweis, wenn "Unbekannte Versionen einbeziehen" geaendert wurde und die
+        Liste dadurch nicht mehr aktuell ist ("Nach Updates suchen" wird hervorgehoben).
+V.1.0   Erste Version: Update-Suche, Installation nach Bestaetigung, Blockliste,
+        Desktop-Verknuepfung.
+
+
+PROBLEME
+--------
+"Port 8765 ist belegt"   Ein anderes Programm nutzt den Port 8765. Dieses beenden
+                         oder einen anderen Port nutzen, z. B. in der Eingabeaufforderung:
+                         Start-WingetUpdater.cmd -Port 8766
+Desktop-Verknuepfung geht nicht mehr   Der Ordner wurde verschoben:
+                         "Desktop-Verknuepfung-erstellen.cmd" erneut ausfuehren.
+"winget wurde nicht gefunden"   "App-Installer" aus dem Microsoft Store installieren
+                                bzw. aktualisieren.
+Seite zeigt "Nicht verbunden"   index.html wurde direkt geoeffnet. Stattdessen immer
+                                ueber Start-WingetUpdater.cmd starten.
