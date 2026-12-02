@@ -1,0 +1,64 @@
+WinGet Update-Center - Changelog
+================================
+
+Alle Aenderungen am Tool, neueste Version zuerst.
+
+
+V.1.2  (02.12.2026)
+-------------------
+Behoben
+- Pakete mit unbekannter installierter Version (Anzeige "Unknown" oder z. B. "< 1.2")
+  liessen sich nicht installieren: winget brach mit Exitcode -1978335189 ab.
+  Das Tool uebergibt jetzt beim Installieren automatisch --include-unknown,
+  wenn die installierte Version nicht bekannt ist.
+
+Dokumentation
+- LIESMICH: Hinweis, dass Pakete mit "(nur entfernen)" im Namen oft nicht sauber
+  aktualisiert werden koennen und besser auf die Blockliste gehoeren.
+
+
+V.1.1  (02.12.2026)
+-------------------
+Neu
+- Wird "Unbekannte Versionen einbeziehen" an- oder abgewaehlt, erscheint ein Hinweis,
+  dass die angezeigte Liste nicht mehr zur Option passt. Der Button
+  "Nach Updates suchen" wird dabei hervorgehoben.
+- Der Hinweis verschwindet nach einer neuen Suche oder wenn die Option wieder
+  zurueckgestellt wird.
+- Das Haekchen ist waehrend einer laufenden Installation gesperrt.
+
+
+V.1.0  (02.12.2026)
+-------------------
+Erste Version.
+
+Suche und Anzeige
+- Lokaler Webserver (nur localhost, Port 8765) mit Oberflaeche im Browser.
+- Automatische Suche nach Updates beim Start ("winget upgrade"), erneut per Button.
+- Tabelle mit Name, ID, installierter und verfuegbarer Version, Quelle und Status.
+- Option "Unbekannte Versionen einbeziehen" (--include-unknown).
+- Hinweis auf --include-unknown nur, wenn die Option tatsaechlich weitere Pakete zeigt.
+- Zeitpunkt der letzten Suche und winget-Hinweise in eigener Zeile unter dem Titel.
+
+Installation
+- Auswahl per Haekchen, Installation erst nach Bestaetigung im Dialog.
+- Option "Still installieren" (--silent).
+- Installationsprotokoll mit Status je Paket (wartet / laeuft / aktualisiert / Fehler).
+- Nach Abschluss aller Installationen wird automatisch erneut gesucht.
+- Fortschritt wird nach Neuladen der Seite weiter angezeigt.
+
+Blockliste
+- Pakete dauerhaft ausblenden ("Zur Blockliste hinzufuegen") und wieder einblenden
+  ("Von Blockliste entfernen"); gespeichert in blocklist.json.
+- Ausgeblendete Pakete werden unter der letzten Suche kurz genannt.
+
+Start und Beenden
+- Start per Start-WingetUpdater.cmd, Beenden per Button "Beenden".
+- Desktop-Verknuepfung-erstellen.cmd legt eine Verknuepfung auf dem Desktop an.
+- Laeuft das Tool bereits, oeffnet ein erneuter Start nur die vorhandene Seite.
+- Hinweis statt Fehlermeldung, wenn index.html direkt (ohne Server) geoeffnet wird.
+- Versionsnummer in Oberflaeche und Konsole.
+
+Sicherheit
+- API nur mit zufaelligem Schluessel pro Start nutzbar (Schutz vor fremden Webseiten).
+- Installiert werden nur Pakete, die winget zuvor selbst als Update gemeldet hat.
