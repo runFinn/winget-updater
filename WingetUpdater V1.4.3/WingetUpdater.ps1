@@ -1,5 +1,5 @@
 ﻿<#
-  WinGet Update-Center  V.1.4.2
+  WinGet Update-Center  V.1.4.3
   Startet einen lokalen Webserver (nur localhost), zeigt verfuegbare winget-Updates
   im Browser an und installiert ausgewaehlte Updates nach Bestaetigung.
 
@@ -23,7 +23,7 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 $Root   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Token  = [guid]::NewGuid().ToString('N')     # schuetzt die API vor fremden Webseiten (CSRF)
 $Prefix = "http://localhost:$Port/"
-$Version = 'V.1.4.2'   # wird in Konsole und Oberflaeche angezeigt
+$Version = 'V.1.4.3'   # wird in Konsole und Oberflaeche angezeigt
 
 # ---------------------------------------------------------------- Blockliste
 # Pakete (exakter Name, wie winget ihn ausgibt), die nicht angezeigt werden.

@@ -1,4 +1,4 @@
-WinGet Update-Center  V.1.4.2
+WinGet Update-Center  V.1.4.3
 =============================
 
 Kleines Tool fuer Windows 10/11, das installierte Programme ueber winget auf
@@ -97,6 +97,7 @@ SICHERHEIT
 VERSIONEN
 ---------
 (Ausfuehrlich in CHANGELOG.txt)
+V.1.4.3 Formatierungen vereinheitlicht (Zeilenenden der Lizenzdatei im GitHub-Projekt).
 V.1.4.2 Formatierungen korrigiert (einheitliche Windows-Zeilenenden in den Programmdateien).
 V.1.4.1 Fehler behoben: Bei mehreren noetigen Entscheidungen verschwand das Feld nach
         der ersten Entscheidung, bis das laufende Update fertig war.
