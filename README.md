@@ -87,7 +87,7 @@ Alle Details stehen in der `CHANGELOG.txt` der jeweiligen Version.
 ```
 winget-updater/
 ├── README.md
-└── WingetUpdater/                          immer die aktuelle Version
+└── WingetUpdater V1.3/                     immer die aktuelle Version
     ├── Start-WingetUpdater.cmd             Startdatei
     ├── Desktop-Verknuepfung-erstellen.cmd  legt die Desktop-Verknüpfung an
     ├── WingetUpdater.ps1                   lokaler Server, ruft winget auf
