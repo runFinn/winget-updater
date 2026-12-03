@@ -4,6 +4,14 @@ WinGet Update-Center - Changelog
 Alle Aenderungen am Tool, neueste Version zuerst.
 
 
+V.1.4.3  (03.12.2026)
+---------------------
+Behoben
+- Formatierungen vereinheitlicht: Die Lizenzdatei LICENSE im GitHub-Projekt nutzt
+  jetzt wie README.md Unix-Zeilenenden (ueblich bei GitHub). Die LICENSE.txt im
+  Download bleibt bei Windows-Zeilenenden. Am Tool selbst aendert sich nichts.
+
+
 V.1.4.2  (03.12.2026)
 ---------------------
 Behoben
