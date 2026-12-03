@@ -5,10 +5,10 @@
 Das WinGet Update-Center zeigt dir im Browser übersichtlich an, für welche installierten Programme es neue Versionen gibt. Du wählst aus, was aktualisiert werden soll, bestätigst – und das Tool erledigt den Rest über den Windows-Paketmanager [winget](https://learn.microsoft.com/de-de/windows/package-manager/winget/).
 Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zusätzlicher Software.
 
-![Version](https://img.shields.io/badge/Version-1.3-2563eb)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
-![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391fe)
-![Installation](https://img.shields.io/badge/Installation-nicht%20n%C3%B6tig-15803d)
+<picture><img src="https://img.shields.io/badge/Version-1.3-2563eb" alt="Version"></picture>
+<picture><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4" alt="Windows"></picture>
+<picture><img src="https://img.shields.io/badge/PowerShell-5.1-5391fe" alt="PowerShell"></picture>
+<picture><img src="https://img.shields.io/badge/Installation-nicht%20n%C3%B6tig-15803d" alt="Installation"></picture>
 
 ---
 
@@ -21,7 +21,7 @@ Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zus
 | 🤫 **Stille Installation** | Installer laufen auf Wunsch ohne eigene Fenster (`--silent`). |
 | 📋 **Installationsprotokoll** | Status je Paket (wartet / läuft / aktualisiert / Fehler) und vollständige Ausgabe von winget – bleibt auch nach Neuladen der Seite erhalten. |
 | 🔁 **Erneute Suche danach** | Nach der Installation wird automatisch neu gesucht, damit du sofort siehst, was noch offen ist. |
-| 🙈 **Blockliste** | Pakete, die du nicht aktualisieren willst, dauerhaft ausblenden – und jederzeit wieder einblenden. |
+| 🙈 **Blockliste** | Pakete, die du nicht aktualisieren willst, kannst du dauerhaft ausblenden – und jederzeit wieder einblenden. |
 | ❓ **Unbekannte Versionen** | Auf Wunsch auch Programme anzeigen und aktualisieren, deren installierte Version winget nicht ermitteln kann. |
 | 🖥️ **Desktop-Verknüpfung** | Per Doppelklick einrichten – danach startet das Tool wie jedes andere Programm. |
 
@@ -98,7 +98,6 @@ winget-updater/
 ```
 
 Ältere Versionen liegen nicht als eigene Ordner im Projekt, sondern als **Tags** (`v1.0` … `v1.3`) und als ZIP auf den [Release-Seiten](https://github.com/runFinn/winget-updater/releases).
-Ab der nächsten Version zeigt GitHub die Änderungen zwischen zwei Versionen Zeile für Zeile an (*Compare*).
 
 ---
 
