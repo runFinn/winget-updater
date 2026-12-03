@@ -1,4 +1,4 @@
-WinGet Update-Center  V.1.3
+WinGet Update-Center  V.1.4
 ===========================
 
 Kleines Tool fuer Windows 10/11, das installierte Programme ueber winget auf
@@ -36,7 +36,20 @@ BEDIENUNG
 - Beim Start wird automatisch nach Updates gesucht ("Nach Updates suchen" fuer erneute Suche).
 - Updates per Haekchen auswaehlen > "Ausgewaehlte installieren" > im Dialog bestaetigen.
   Manche Installer fragen zusaetzlich per Windows-Benutzerkontensteuerung (UAC) nach.
-- Nach der Installation wird automatisch erneut gesucht.
+- Tritt beim Update ein bekanntes Problem auf, erscheint statt "Fehler" der Status
+  "Entscheidung noetig" und darunter ein Hinweis mit zwei Buttons:
+    "Update abbrechen"   Das Paket wird uebersprungen.
+    "Update fortsetzen"  Das Tool versucht, das Problem zu loesen:
+     - Andere Installationsart (z. B. PowerShell): alte Version wird mit
+       Administratorrechten deinstalliert, danach die neue installiert.
+       Schlaegt die Neuinstallation fehl, ist das Programm danach nicht mehr installiert.
+     - Deinstallation fehlgeschlagen (z. B. PuTTY): Programm schliessen, das Update
+       wird mit Administratorrechten wiederholt.
+     - Programm laeuft noch: Programm schliessen, das Update wird erneut versucht.
+  Bei Administratorrechten fragt Windows nach Bestaetigung (UAC).
+  Andere Fehler werden im Protokoll mit Erklaerung angezeigt; der Text erscheint
+  auch, wenn man mit der Maus auf "Fehler" zeigt.
+- Nach der Installation (und allen Entscheidungen) wird automatisch erneut gesucht.
 - Das Installationsprotokoll bleibt danach stehen (auch nach Neuladen der Seite) und
   wird erst beim Start der naechsten Installation geleert.
 - "Unbekannte Versionen einbeziehen": zeigt auch Programme, deren installierte
@@ -66,6 +79,7 @@ index.html                Oberflaeche im Browser
 blocklist.json            Ausgeblendete Pakete (wird vom Tool verwaltet)
 LIESMICH.txt              Diese Anleitung
 CHANGELOG.txt             Aenderungen je Version
+LICENSE.txt               Lizenz (MIT)
 
 Alle Dateien muessen im selben Ordner liegen.
 
@@ -81,6 +95,9 @@ SICHERHEIT
 VERSIONEN
 ---------
 (Ausfuehrlich in CHANGELOG.txt)
+V.1.4   Bei bekannten Update-Problemen (andere Installationsart, Deinstallation
+        fehlgeschlagen, Programm laeuft noch) Hinweis mit "Update abbrechen" /
+        "Update fortsetzen"; Fehler mit verstaendlichem Text.
 V.1.3   Fehler behoben: Nach Neuladen der Seite war das Installationsprotokoll leer.
 V.1.2   Fehler behoben: Pakete mit unbekannter installierter Version ("Unknown")
         lassen sich jetzt installieren (--include-unknown wird auch beim

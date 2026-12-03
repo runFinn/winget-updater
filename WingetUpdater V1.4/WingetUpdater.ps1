@@ -1,5 +1,5 @@
 ﻿<#
-  WinGet Update-Center  V.1.3
+  WinGet Update-Center  V.1.4
   Startet einen lokalen Webserver (nur localhost), zeigt verfuegbare winget-Updates
   im Browser an und installiert ausgewaehlte Updates nach Bestaetigung.
 
@@ -23,7 +23,7 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 $Root   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Token  = [guid]::NewGuid().ToString('N')     # schuetzt die API vor fremden Webseiten (CSRF)
 $Prefix = "http://localhost:$Port/"
-$Version = 'V.1.3'   # wird in Konsole und Oberflaeche angezeigt
+$Version = 'V.1.4'   # wird in Konsole und Oberflaeche angezeigt
 
 # ---------------------------------------------------------------- Blockliste
 # Pakete (exakter Name, wie winget ihn ausgibt), die nicht angezeigt werden.
@@ -133,47 +133,141 @@ function Get-WingetUpdates([bool]$includeUnknown) {
 # ---------------------------------------------------------------- Installation im Hintergrund
 $State = [hashtable]::Synchronized(@{ running = $false; items = @(); log = [System.Collections.ArrayList]::Synchronized([System.Collections.ArrayList]::new()) })
 
+# Jeder Auftrag: @{ item = <Eintrag aus $State.items>; mode = 'upgrade' | 'reinstall' | 'elevate' | 'retry' }
+#   upgrade   normales Update
+#   reinstall alte Version (mit Adminrechten) deinstallieren, neue installieren  (andere Installationsart)
+#   elevate   Update mit Administratorrechten wiederholen                         (Deinstallation fehlgeschlagen)
+#   retry     Update erneut versuchen                                             (Programm lief noch)
 $UpgradeScript = {
-    param($State, $Packages, $Silent)
+    param($State, $Jobs, $Silent)
     [Console]::OutputEncoding = [Text.Encoding]::UTF8
+
+    # winget-Fehlercodes, bei denen der Nutzer entscheiden kann, wie es weitergeht
+    $Fixes = @{
+        -1978335090 = 'reinstall'   # 0x8A15008E  Update nutzt andere Installationstechnologie (z. B. MSIX statt MSI)
+        -1978335184 = 'elevate'     # 0x8A150030  Deinstallation der alten Version fehlgeschlagen
+        -1978334975 = 'retry'       # 0x8A150101  Anwendung wird ausgefuehrt
+        -1978334973 = 'retry'       # 0x8A150103  Dateien werden verwendet
+        -1978334959 = 'retry'       # 0x8A150111  Anwendung wird von anderer Anwendung verwendet
+    }
+
+    function Add-Log([string]$s) { [void]$State.log.Add($s) }
+    function Add-OutputLine($raw) {
+        $l = (("$raw") -split "`r")[-1] -replace '[\x00-\x08\x0B-\x1F\x7F]', ''
+        $l = $l.TrimEnd()
+        # reine Fortschrittsbalken/Spinner nicht ins Log schreiben
+        if ($l -and $l -notmatch '^[\s\-\\|/]*$' -and $l -notmatch '^[\s\u2588\u2592]+\s*[\d.,]+\s*(KB|MB|GB|%)') { Add-Log $l }
+    }
+    function Invoke-Winget([string[]]$a) {
+        & winget @a 2>&1 | ForEach-Object { Add-OutputLine $_ }
+        $LASTEXITCODE
+    }
+    # winget mit Administratorrechten ausfuehren (Windows fragt per UAC). Ausgabe landet in einer Temp-Datei.
+    function Invoke-WingetElevated([string[]]$a) {
+        $out = Join-Path $env:TEMP ('WingetUpdater-' + [guid]::NewGuid().ToString('N') + '.log')
+        $list = ($a | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ','
+        $cmd = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; `$a = @($list); & winget @a *> '$out'; exit `$LASTEXITCODE"
+        $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
+        Add-Log '(mit Administratorrechten - bitte die Windows-Abfrage bestätigen)'
+        try {
+            $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru `
+                     -ArgumentList "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $enc"
+        } catch {
+            Add-Log 'Administratorrechte wurden nicht erteilt.'
+            return $null
+        }
+        if (Test-Path $out) {
+            Get-Content $out | ForEach-Object { Add-OutputLine $_ }
+            Remove-Item $out -ErrorAction SilentlyContinue
+        }
+        $p.ExitCode
+    }
+    # Verstaendlicher Text zum Fehlercode, z. B. "Die Anwendung wird zurzeit ausgefuehrt ..."
+    function Get-ErrorText($code) {
+        try {
+            $lines = @(& winget error -- $code 2>$null | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+            if ($lines.Count -ge 2 -and $lines[0] -match '^0x[0-9a-fA-F]{8}\s*:' -and $lines[1] -ne 'unknown error') { return $lines[1] }
+        } catch { }
+        ''
+    }
+    function Get-UpgradeArgs($item) {
+        $a = @('upgrade', '--id', $item.id, '--exact', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity')
+        if ($item.source) { $a += @('--source', $item.source) }
+        if ($item.explicit) { $a += '--include-pinned' }
+        # Installierte Version unbekannt (z. B. "Unknown" oder "< 1.2"): winget verlangt --include-unknown
+        if ($item.unknown) { $a += '--include-unknown' }
+        if ($Silent) { $a += '--silent' }
+        $a
+    }
+
     try {
-        foreach ($item in $State.items) {
-            $item.status = 'running'
-            [void]$State.log.Add("=== $($item.name) ($($item.id)) ===")
-            $a = @('upgrade', '--id', $item.id, '--exact', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity')
-            if ($item.source) { $a += @('--source', $item.source) }
-            if ($item.explicit) { $a += '--include-pinned' }
-            # Installierte Version unbekannt (z. B. "Unknown" oder "< 1.2"): winget verlangt --include-unknown
-            if ($item.unknown) { $a += '--include-unknown' }
-            if ($Silent) { $a += '--silent' }
-            & winget @a 2>&1 | ForEach-Object {
-                $l = (("$_") -split "`r")[-1] -replace '[\x00-\x08\x0B-\x1F\x7F]', ''
-                $l = $l.TrimEnd()
-                # reine Fortschrittsbalken/Spinner nicht ins Log schreiben
-                if ($l -and $l -notmatch '^[\s\-\\|/]*$' -and $l -notmatch '^[\s\u2588\u2592]+\s*[\d.,]+\s*(KB|MB|GB|%)') { [void]$State.log.Add($l) }
+        foreach ($job in $Jobs) {
+            $item = $job.item; $mode = $job.mode
+            $item.status = 'running'; $item.fix = $null; $item.errorText = ''
+            $title = switch ($mode) { 'reinstall' { 'Neuinstallation' } 'elevate' { 'Update mit Administratorrechten' } 'retry' { 'Update, erneuter Versuch' } default { '' } }
+            Add-Log ("=== $($item.name) ($($item.id))" + $(if ($title) { " - $title" }) + ' ===')
+
+            $code = $null
+            switch ($mode) {
+                'reinstall' {
+                    $u = @('uninstall', '--id', $item.id, '--exact', '--accept-source-agreements', '--disable-interactivity')
+                    if ($item.source) { $u += @('--source', $item.source) }
+                    if ($Silent) { $u += '--silent' }
+                    Add-Log '--- Schritt 1: alte Version deinstallieren'
+                    $code = Invoke-WingetElevated $u
+                    if ($code -eq 0) {
+                        $i = @('install', '--id', $item.id, '--exact', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity')
+                        if ($item.source) { $i += @('--source', $item.source) }
+                        if ($Silent) { $i += '--silent' }
+                        Add-Log '--- Schritt 2: neue Version installieren'
+                        $code = Invoke-Winget $i
+                    }
+                }
+                'elevate' { $code = Invoke-WingetElevated (Get-UpgradeArgs $item) }
+                default   { $code = Invoke-Winget (Get-UpgradeArgs $item) }
             }
-            $code = $LASTEXITCODE
+
             $item.exitCode = $code
-            $item.status = if ($code -eq 0) { 'ok' } else { 'error' }
-            [void]$State.log.Add("-> Exitcode $code" + $(if ($code -eq 0) { ' (erfolgreich)' } else { ' (Fehler)' }))
-            [void]$State.log.Add('')
+            if ($code -eq 0) {
+                $item.status = 'ok'
+                Add-Log "-> Exitcode 0 (erfolgreich)"
+            } else {
+                $text = if ($null -ne $code) { Get-ErrorText $code } else { 'Administratorrechte wurden nicht erteilt.' }
+                $item.errorText = $text
+                $fix = if ($null -ne $code) { $Fixes[[int]$code] } else { $null }
+                # Entscheidung anbieten beim ersten Versuch; bei "Programm laeuft noch" auch erneut
+                if ($fix -and ($mode -eq 'upgrade' -or ($mode -eq 'retry' -and $fix -eq 'retry'))) {
+                    $item.status = 'decision'; $item.fix = $fix   # Hinweistext dazu erzeugt die Oberflaeche
+                    Add-Log ("-> Exitcode $code (Fehler)" + $(if ($text) { ": $text" }) + ' - deine Entscheidung ist nötig.')
+                } else {
+                    $item.status = 'error'
+                    Add-Log ("-> Exitcode $code (Fehler)" + $(if ($text) { ": $text" }))
+                }
+            }
+            Add-Log ''
         }
     } catch {
-        [void]$State.log.Add("FEHLER: $_")
+        Add-Log "FEHLER: $_"
     } finally {
         $State.running = $false
     }
 }
 
-function Start-Upgrade($pkgs, [bool]$silent) {
-    $State.items = @($pkgs | ForEach-Object {
-        [hashtable]::Synchronized(@{ id = $_.id; name = $_.name; source = $_.source; explicit = [bool]$_.explicit; unknown = ("$($_.version)" -notmatch '^\d'); status = 'pending'; exitCode = $null })
-    })
-    $State.log.Clear()
+function Start-Jobs($jobs) {
     $State.running = $true
     $ps = [powershell]::Create()
-    [void]$ps.AddScript($UpgradeScript).AddArgument($State).AddArgument($pkgs).AddArgument($silent)
+    [void]$ps.AddScript($UpgradeScript).AddArgument($State).AddArgument(@($jobs)).AddArgument([bool]$State.silent)
     [void]$ps.BeginInvoke()
+}
+
+function Start-Upgrade($pkgs, [bool]$silent) {
+    $State.items = @($pkgs | ForEach-Object {
+        [hashtable]::Synchronized(@{ id = $_.id; name = $_.name; source = $_.source; explicit = [bool]$_.explicit; unknown = ("$($_.version)" -notmatch '^\d')
+                                     status = 'pending'; exitCode = $null; fix = $null; errorText = '' })
+    })
+    $State.log.Clear()
+    $State.silent = $silent
+    Start-Jobs @($State.items | ForEach-Object { @{ item = $_; mode = 'upgrade' } })
 }
 
 # ---------------------------------------------------------------- HTTP-Hilfen
@@ -264,13 +358,32 @@ try {
                     $log = @($State.log.ToArray())
                     $newLines = @()
                     if ($from -lt $log.Count) { $newLines = @($log[$from..($log.Count - 1)]) }
-                    $statusItems = @($State.items | ForEach-Object { @{ id = $_.id; name = $_.name; status = $_.status; exitCode = $_.exitCode } })
+                    $statusItems = @($State.items | ForEach-Object { @{ id = $_.id; name = $_.name; status = $_.status; exitCode = $_.exitCode; fix = $_.fix; errorText = $_.errorText } })
                     Send-Json $ctx @{
                         running = [bool]$State.running
                         items   = $statusItems
                         log     = $newLines
                         next    = $log.Count
                     }
+                }
+
+                'POST /api/resolve' {
+                    # Body: { id: "...", action: "continue" | "cancel" } - Entscheidung zu einem Paket mit bekanntem Problem
+                    if ($State.running) { Send-Json $ctx @{ error = 'Es laeuft gerade eine Installation.' } 409; break }
+                    $body = Read-Body $ctx | ConvertFrom-Json
+                    $item = @($State.items | Where-Object { $_.id -eq "$($body.id)" -and $_.status -eq 'decision' }) | Select-Object -First 1
+                    if (-not $item) { Send-Json $ctx @{ error = 'Fuer dieses Paket steht keine Entscheidung aus.' } 400; break }
+                    if ("$($body.action)" -eq 'continue') {
+                        Write-Host "$(Get-Date -f HH:mm:ss)  Fortsetzen ($($item.fix)): $($item.id)"
+                        $item.status = 'pending'
+                        Start-Jobs @(@{ item = $item; mode = $item.fix })
+                    } else {
+                        Write-Host "$(Get-Date -f HH:mm:ss)  Abgebrochen: $($item.id)"
+                        $item.status = 'cancelled'
+                        [void]$State.log.Add("=== $($item.name) ($($item.id)): Update abgebrochen ===")
+                        [void]$State.log.Add('')
+                    }
+                    Send-Json $ctx @{ ok = $true }
                 }
 
                 'GET /api/blocklist' {

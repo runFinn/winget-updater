@@ -4,6 +4,26 @@ WinGet Update-Center - Changelog
 Alle Aenderungen am Tool, neueste Version zuerst.
 
 
+V.1.4  (03.12.2026)
+-------------------
+Neu
+- Bekannte Probleme beim Update fuehren nicht mehr nur zu "Fehler". Das Paket
+  wird als "Entscheidung noetig" markiert, die uebrigen Updates laufen weiter.
+  Danach erscheint je Paket ein Hinweis mit "Update abbrechen" / "Update fortsetzen":
+  - Andere Installationsart (Exitcode -1978335090, z. B. PowerShell MSI -> MSIX):
+    Fortsetzen deinstalliert die alte Version mit Administratorrechten und
+    installiert die neue.
+  - Deinstallation der alten Version fehlgeschlagen (Exitcode -1978335184,
+    z. B. PuTTY): Fortsetzen wiederholt das Update mit Administratorrechten.
+  - Programm laeuft noch (Exitcodes -1978334975, -1978334973, -1978334959):
+    Programm schliessen, Fortsetzen versucht das Update erneut.
+- Die erneute Suche nach Updates startet erst, wenn alle Entscheidungen getroffen sind.
+- Offene Entscheidungen bleiben auch nach Neuladen der Seite erhalten.
+
+Verbessert
+- Fehler werden im Protokoll und als Tooltip in der Spalte "Status" mit
+  verstaendlichem Text angezeigt (ermittelt ueber "winget error"), nicht nur als Zahl.
+
 V.1.3  (03.12.2026)
 -------------------
 Behoben
