@@ -9,6 +9,7 @@ Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zus
 <picture><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4" alt="Windows"></picture>
 <picture><img src="https://img.shields.io/badge/PowerShell-5.1-5391fe" alt="PowerShell"></picture>
 <picture><img src="https://img.shields.io/badge/Installation-nicht%20n%C3%B6tig-15803d" alt="Installation"></picture>
+<picture><img src="https://img.shields.io/badge/Lizenz-MIT-6b7280" alt="Lizenz"></picture>
 
 ---
 
@@ -66,6 +67,7 @@ Mehr nicht: Das Tool nutzt das in Windows enthaltene PowerShell und deinen norma
 - **Nur lokal:** Der Server lauscht ausschließlich auf `localhost`, nicht im Netzwerk.
 - **Zufallsschlüssel:** Jeder Aufruf benötigt einen Schlüssel, der bei jedem Start neu erzeugt wird. Fremde Webseiten können das Tool dadurch nicht fernsteuern.
 - **Kontrolliert:** Installiert wird nur, was winget selbst als Update gemeldet hat – und nur nach Bestätigung.
+- **Lizenzbedingungen:** Beim Installieren akzeptiert das Tool die Lizenzbedingungen der jeweiligen Programme automatisch (`--accept-package-agreements`) – so wie bei einer Installation ohne Rückfragen üblich.
 
 ---
 
@@ -87,6 +89,7 @@ Alle Details stehen in der `CHANGELOG.txt` der jeweiligen Version.
 ```
 winget-updater/
 ├── README.md
+├── LICENSE
 └── WingetUpdater V1.3/                     immer die aktuelle Version
     ├── Start-WingetUpdater.cmd             Startdatei
     ├── Desktop-Verknuepfung-erstellen.cmd  legt die Desktop-Verknüpfung an
@@ -94,6 +97,7 @@ winget-updater/
     ├── index.html                          Oberfläche im Browser
     ├── blocklist.json                      ausgeblendete Pakete
     ├── LIESMICH.txt                        ausführliche Anleitung
+    ├── LICENSE.txt                         Lizenz (MIT)
     └── CHANGELOG.txt                       Änderungen je Version
 ```
 
@@ -108,6 +112,19 @@ winget-updater/
 | *Port 8765 ist belegt* | Ein anderes Programm nutzt den Port. Beenden oder anderen Port wählen: `Start-WingetUpdater.cmd -Port 8766` |
 | *winget wurde nicht gefunden* | *App-Installer* aus dem Microsoft Store installieren bzw. aktualisieren. |
 | Seite zeigt *Nicht verbunden* | `index.html` wurde direkt geöffnet – immer über die Verknüpfung bzw. `Start-WingetUpdater.cmd` starten. |
+| *Der Computer wurde durch Windows geschützt* | Erscheint beim ersten Start einer heruntergeladenen `.cmd`-Datei: *Weitere Informationen* → *Trotzdem ausführen*. Alternativ vor dem Entpacken: Rechtsklick auf die ZIP → *Eigenschaften* → *Zulassen* ankreuzen. |
 | Desktop-Verknüpfung geht nicht mehr | Der Ordner wurde verschoben: `Desktop-Verknuepfung-erstellen.cmd` erneut ausführen. |
 
 Die ausführliche Anleitung liegt als `LIESMICH.txt` in jedem Download.
+
+---
+
+## 📄 Lizenz
+
+Veröffentlicht unter der [MIT-Lizenz](LICENSE) – © 2026 runFinn.
+Du darfst das Tool frei nutzen, verändern und weitergeben, solange der Copyright-Hinweis und der Lizenztext erhalten bleiben.
+
+**Haftungsausschluss:** Die Nutzung erfolgt auf eigene Gefahr. Das Tool wird ohne Gewähr bereitgestellt; für Schäden, etwa durch fehlgeschlagene Installationen, wird keine Haftung übernommen.
+
+> [!NOTE]
+> Dieses Tool wurde mit Unterstützung von KI (Claude von Anthropic) entwickelt.

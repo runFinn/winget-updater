@@ -102,3 +102,17 @@ Desktop-Verknuepfung geht nicht mehr   Der Ordner wurde verschoben:
                                 bzw. aktualisieren.
 Seite zeigt "Nicht verbunden"   index.html wurde direkt geoeffnet. Stattdessen immer
                                 ueber Start-WingetUpdater.cmd starten.
+
+"Der Computer wurde durch Windows geschuetzt"   Erscheint beim ersten Start einer
+                         heruntergeladenen .cmd-Datei. "Weitere Informationen" >
+                         "Trotzdem ausfuehren" waehlen. Alternativ vor dem Entpacken:
+                         Rechtsklick auf die ZIP > Eigenschaften > "Zulassen" ankreuzen.
+
+
+LIZENZ UND HAFTUNG
+------------------
+MIT-Lizenz, siehe LICENSE.txt. Copyright (c) 2026 runFinn.
+Das Tool wurde mit Unterstuetzung einer KI (Claude) entwickelt.
+Nutzung auf eigene Gefahr, ohne Gewaehr. Beim Installieren akzeptiert das Tool
+automatisch die Lizenzbedingungen der jeweiligen Programme
+(--accept-package-agreements).
