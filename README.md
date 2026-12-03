@@ -86,19 +86,19 @@ Alle Details stehen in der `CHANGELOG.txt` der jeweiligen Version.
 
 ```
 winget-updater/
-└── Export/
-    ├── WingetUpdater V1.0- Export/
-    ├── WingetUpdater V1.1- Export/
-    ├── WingetUpdater V1.2- Export/
-    └── WingetUpdater V1.3- Export/
-        ├── Start-WingetUpdater.cmd             Startdatei
-        ├── Desktop-Verknuepfung-erstellen.cmd  legt die Desktop-Verknüpfung an
-        ├── WingetUpdater.ps1                   lokaler Server, ruft winget auf
-        ├── index.html                          Oberfläche im Browser
-        ├── blocklist.json                      ausgeblendete Pakete
-        ├── LIESMICH.txt                        ausführliche Anleitung
-        └── CHANGELOG.txt                       Änderungen je Version
+├── README.md
+└── WingetUpdater/                          immer die aktuelle Version
+    ├── Start-WingetUpdater.cmd             Startdatei
+    ├── Desktop-Verknuepfung-erstellen.cmd  legt die Desktop-Verknüpfung an
+    ├── WingetUpdater.ps1                   lokaler Server, ruft winget auf
+    ├── index.html                          Oberfläche im Browser
+    ├── blocklist.json                      ausgeblendete Pakete
+    ├── LIESMICH.txt                        ausführliche Anleitung
+    └── CHANGELOG.txt                       Änderungen je Version
 ```
+
+Ältere Versionen liegen nicht als eigene Ordner im Projekt, sondern als **Tags** (`v1.0` … `v1.3`) und als ZIP auf den [Release-Seiten](https://github.com/runFinn/winget-updater/releases).
+Ab der nächsten Version zeigt GitHub die Änderungen zwischen zwei Versionen Zeile für Zeile an (*Compare*).
 
 ---
 
