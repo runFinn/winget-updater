@@ -121,7 +121,7 @@ Die ausführliche Anleitung liegt als `LIESMICH.txt` in jedem Download.
 
 ## 📄 Lizenz
 
-Veröffentlicht unter der [MIT-Lizenz](LICENSE) – © 2026 runFinn.
+Veröffentlicht unter der [MIT-Lizenz](LICENSE) – © 2026 runFinn.\
 Du darfst das Tool frei nutzen, verändern und weitergeben, solange der Copyright-Hinweis und der Lizenztext erhalten bleiben.
 
 **Haftungsausschluss:** Die Nutzung erfolgt auf eigene Gefahr. Das Tool wird ohne Gewähr bereitgestellt; für Schäden, etwa durch fehlgeschlagene Installationen, wird keine Haftung übernommen.
