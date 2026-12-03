@@ -4,6 +4,16 @@ WinGet Update-Center - Changelog
 Alle Aenderungen am Tool, neueste Version zuerst.
 
 
+V.1.4.1  (03.12.2026)
+---------------------
+Behoben
+- Gab es mehrere Updates mit "Entscheidung noetig", verschwand nach der ersten
+  Entscheidung das Feld mit den uebrigen, bis das laufende Update fertig war.
+  Jetzt bleibt das Feld sichtbar, und alle Entscheidungen lassen sich sofort
+  treffen: "Update abbrechen" wirkt sofort, "Update fortsetzen" wird eingereiht
+  und automatisch nacheinander abgearbeitet (nie zwei Installationen gleichzeitig).
+
+
 V.1.4  (03.12.2026)
 -------------------
 Neu

@@ -1,5 +1,5 @@
 ﻿<#
-  WinGet Update-Center  V.1.4
+  WinGet Update-Center  V.1.4.1
   Startet einen lokalen Webserver (nur localhost), zeigt verfuegbare winget-Updates
   im Browser an und installiert ausgewaehlte Updates nach Bestaetigung.
 
@@ -23,7 +23,7 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 $Root   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Token  = [guid]::NewGuid().ToString('N')     # schuetzt die API vor fremden Webseiten (CSRF)
 $Prefix = "http://localhost:$Port/"
-$Version = 'V.1.4'   # wird in Konsole und Oberflaeche angezeigt
+$Version = 'V.1.4.1'   # wird in Konsole und Oberflaeche angezeigt
 
 # ---------------------------------------------------------------- Blockliste
 # Pakete (exakter Name, wie winget ihn ausgibt), die nicht angezeigt werden.
@@ -131,7 +131,8 @@ function Get-WingetUpdates([bool]$includeUnknown) {
 }
 
 # ---------------------------------------------------------------- Installation im Hintergrund
-$State = [hashtable]::Synchronized(@{ running = $false; items = @(); log = [System.Collections.ArrayList]::Synchronized([System.Collections.ArrayList]::new()) })
+$State = [hashtable]::Synchronized(@{ running = $false; items = @(); log = [System.Collections.ArrayList]::Synchronized([System.Collections.ArrayList]::new())
+                                      queue = [System.Collections.ArrayList]::new() })   # Warteschlange; Zugriff nur mit Sperre auf $State.queue
 
 # Jeder Auftrag: @{ item = <Eintrag aus $State.items>; mode = 'upgrade' | 'reinstall' | 'elevate' | 'retry' }
 #   upgrade   normales Update
@@ -139,7 +140,7 @@ $State = [hashtable]::Synchronized(@{ running = $false; items = @(); log = [Syst
 #   elevate   Update mit Administratorrechten wiederholen                         (Deinstallation fehlgeschlagen)
 #   retry     Update erneut versuchen                                             (Programm lief noch)
 $UpgradeScript = {
-    param($State, $Jobs, $Silent)
+    param($State, $Silent)
     [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
     # winget-Fehlercodes, bei denen der Nutzer entscheiden kann, wie es weitergeht
@@ -201,8 +202,20 @@ $UpgradeScript = {
     }
 
     try {
-        foreach ($job in $Jobs) {
+        while ($true) {
+            # Naechsten Auftrag holen. Ist die Warteschlange leer, endet der Durchlauf -
+            # unter Sperre, damit kein gleichzeitig eingereihter Auftrag verloren geht.
+            $job = $null
+            [System.Threading.Monitor]::Enter($State.queue)
+            try {
+                if ($State.queue.Count -gt 0) { $job = $State.queue[0]; $State.queue.RemoveAt(0) }
+                else { $State.running = $false }
+            } finally { [System.Threading.Monitor]::Exit($State.queue) }
+            if (-not $job) { break }
+
             $item = $job.item; $mode = $job.mode
+            # Abbruch waehrend eines laufenden Updates: nur Protokollzeile, damit sie nicht mitten in dessen Ausgabe landet
+            if ($mode -eq 'note') { Add-Log "=== $($item.name) ($($item.id)): Update abgebrochen ==="; Add-Log ''; continue }
             $item.status = 'running'; $item.fix = $null; $item.errorText = ''
             $title = switch ($mode) { 'reinstall' { 'Neuinstallation' } 'elevate' { 'Update mit Administratorrechten' } 'retry' { 'Update, erneuter Versuch' } default { '' } }
             Add-Log ("=== $($item.name) ($($item.id))" + $(if ($title) { " - $title" }) + ' ===')
@@ -248,16 +261,27 @@ $UpgradeScript = {
         }
     } catch {
         Add-Log "FEHLER: $_"
-    } finally {
-        $State.running = $false
+        [System.Threading.Monitor]::Enter($State.queue)
+        try {
+            foreach ($j in $State.queue) { if ($j.mode -ne 'note') { $j.item.status = 'error' } }
+            $State.queue.Clear(); $State.running = $false
+        } finally { [System.Threading.Monitor]::Exit($State.queue) }
     }
 }
 
+# Auftraege einreihen. Laeuft gerade nichts, startet ein neuer Durchlauf im Hintergrund;
+# sonst arbeitet der laufende Durchlauf sie anschliessend ab (nie zwei winget-Installationen gleichzeitig).
 function Start-Jobs($jobs) {
-    $State.running = $true
-    $ps = [powershell]::Create()
-    [void]$ps.AddScript($UpgradeScript).AddArgument($State).AddArgument(@($jobs)).AddArgument([bool]$State.silent)
-    [void]$ps.BeginInvoke()
+    [System.Threading.Monitor]::Enter($State.queue)
+    try {
+        foreach ($j in @($jobs)) { [void]$State.queue.Add($j) }
+        if (-not $State.running) {
+            $State.running = $true
+            $ps = [powershell]::Create()
+            [void]$ps.AddScript($UpgradeScript).AddArgument($State).AddArgument([bool]$State.silent)
+            [void]$ps.BeginInvoke()
+        }
+    } finally { [System.Threading.Monitor]::Exit($State.queue) }
 }
 
 function Start-Upgrade($pkgs, [bool]$silent) {
@@ -369,7 +393,7 @@ try {
 
                 'POST /api/resolve' {
                     # Body: { id: "...", action: "continue" | "cancel" } - Entscheidung zu einem Paket mit bekanntem Problem
-                    if ($State.running) { Send-Json $ctx @{ error = 'Es laeuft gerade eine Installation.' } 409; break }
+                    # auch waehrend eines laufenden Updates moeglich: "Fortsetzen" wird eingereiht
                     $body = Read-Body $ctx | ConvertFrom-Json
                     $item = @($State.items | Where-Object { $_.id -eq "$($body.id)" -and $_.status -eq 'decision' }) | Select-Object -First 1
                     if (-not $item) { Send-Json $ctx @{ error = 'Fuer dieses Paket steht keine Entscheidung aus.' } 400; break }
@@ -380,8 +404,11 @@ try {
                     } else {
                         Write-Host "$(Get-Date -f HH:mm:ss)  Abgebrochen: $($item.id)"
                         $item.status = 'cancelled'
-                        [void]$State.log.Add("=== $($item.name) ($($item.id)): Update abgebrochen ===")
-                        [void]$State.log.Add('')
+                        if ($State.running) { Start-Jobs @(@{ item = $item; mode = 'note' }) }
+                        else {
+                            [void]$State.log.Add("=== $($item.name) ($($item.id)): Update abgebrochen ===")
+                            [void]$State.log.Add('')
+                        }
                     }
                     Send-Json $ctx @{ ok = $true }
                 }
