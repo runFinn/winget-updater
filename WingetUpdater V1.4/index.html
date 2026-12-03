@@ -54,6 +54,14 @@
   .empty { padding: 40px; text-align: center; color: var(--muted); }
   .status { font-size: 12px; font-weight: 600; white-space: nowrap; }
   .s-pending { color: var(--muted); } .s-running { color: var(--warn); } .s-ok { color: var(--ok); } .s-error { color: var(--err); }
+  .s-decision { color: var(--warn); } .s-cancelled { color: var(--muted); }
+  #decide { margin-top: 18px; border-color: var(--warn); }
+  #decide h2 { font-size: 15px; margin: 0; color: var(--warn); }
+  .decision { padding: 14px; border-bottom: 1px solid var(--line); }
+  .decision:last-child { border-bottom: 0; }
+  .decision p { margin: 6px 0 0; }
+  .decision .err { color: var(--err); font-size: 13px; margin-top: 6px; }
+  .decision .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
   #logWrap { margin-top: 18px; display: none; }
   #logWrap h2 { font-size: 15px; margin: 0; }
   #log { margin: 0; background: var(--code); color: var(--code-text); padding: 14px; border-radius: 0 0 10px 10px;
@@ -107,6 +115,11 @@
       </thead>
       <tbody id="rows"><tr><td colspan="7" class="empty">Klicke auf „Nach Updates suchen“.</td></tr></tbody>
     </table>
+  </section>
+
+  <section class="panel" id="decide" hidden>
+    <div class="toolbar"><h2>Deine Entscheidung ist nötig</h2><span class="spacer"></span><span class="sub">Bei diesen Updates ist ein bekanntes Problem aufgetreten.</span></div>
+    <div id="decideList"></div>
   </section>
 
   <section class="panel" id="logWrap">
@@ -171,7 +184,7 @@ async function api(path, opts = {}) {
 // Windows PowerShell 5.1 liefert Ein-Element-Listen teils als Einzelwert -> immer in Array umwandeln
 const toArr = v => v == null ? [] : Array.isArray(v) ? v : (typeof v === "object" && !Object.keys(v).length ? [] : [v]);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const statusLabel = { pending: "wartet", running: "läuft …", ok: "aktualisiert", error: "Fehler" };
+const statusLabel = { pending: "wartet", running: "läuft …", ok: "aktualisiert", error: "Fehler", decision: "Entscheidung nötig", cancelled: "abgebrochen" };
 
 function showMsg(t) { const m = $("msg"); m.textContent = t || ""; m.style.display = t ? "block" : "none"; }
 function selected() { return [...document.querySelectorAll(".pkg:checked")].map(c => c.value); }
@@ -268,13 +281,53 @@ async function poll() {
     s.items.forEach(it => {
       statusById[it.id] = it.status;
       const cell = document.querySelector(`[data-status="${CSS.escape(it.id)}"]`);
-      if (cell) { cell.className = "status s-" + it.status; cell.textContent = statusLabel[it.status]; }
+      if (cell) { cell.className = "status s-" + it.status; cell.textContent = statusLabel[it.status] || it.status; cell.title = it.errorText || ""; }
     });
-    const done = s.items.filter(i => i.status === "ok" || i.status === "error").length;
-    $("logState").innerHTML = s.running ? `<span class="spinner"></span>&nbsp; ${done} / ${s.items.length} erledigt` : `Fertig: ${s.items.filter(i => i.status === "ok").length} erfolgreich, ${s.items.filter(i => i.status === "error").length} fehlgeschlagen`;
+    const count = st => s.items.filter(i => i.status === st).length;
+    const done = s.items.length - count("pending") - count("running");
+    const open = s.items.filter(i => i.status === "decision");
+    let summary = `Fertig: ${count("ok")} erfolgreich, ${count("error")} fehlgeschlagen`;
+    if (count("cancelled")) summary += `, ${count("cancelled")} abgebrochen`;
+    if (open.length) summary += ` · ${open.length} ${open.length === 1 ? "wartet" : "warten"} auf deine Entscheidung`;
+    $("logState").innerHTML = s.running ? `<span class="spinner"></span>&nbsp; ${done} / ${s.items.length} erledigt` : esc(summary);
+    renderDecisions(s.running ? [] : open);
     if (s.running) setTimeout(poll, 1000);
-    else { setBusy(false); check(); }   // nach Abschluss automatisch erneut nach Updates suchen
+    else if (open.length) setBusy(true);   // erst entscheiden, dann geht es weiter
+    else { setBusy(false); check(); }      // nach Abschluss automatisch erneut nach Updates suchen
   } catch (e) { showMsg(e.message); setTimeout(poll, 2000); }
+}
+
+// ---- Entscheidung bei bekannten Problemen (andere Installationsart, Deinstallation fehlgeschlagen, Programm läuft)
+const hintFor = (fix, name) => ({
+  reinstall: `Die neue Version von ${name} verwendet eine andere Installationsart als die installierte (z. B. MSIX statt MSI). winget kann deshalb nicht direkt aktualisieren. ` +
+             `Bei „Update fortsetzen“ wird die installierte Version mit Administratorrechten deinstalliert und die neue Version anschließend installiert. ` +
+             `Einstellungen bleiben in der Regel erhalten. Schlägt die Neuinstallation fehl, ist das Programm danach nicht mehr installiert.`,
+  elevate:   `Die alte Version von ${name} konnte vor dem Update nicht entfernt werden – meist fehlen Administratorrechte oder das Programm läuft noch. ` +
+             `Bitte ${name} schließen. Bei „Update fortsetzen“ wird das Update mit Administratorrechten wiederholt (Windows fragt nach Bestätigung).`,
+  retry:     `${name} wird gerade verwendet. Bitte das Programm schließen und dann „Update fortsetzen“ wählen – das Update wird erneut versucht.`
+}[fix] || "");
+
+function renderDecisions(open) {
+  $("decide").hidden = !open.length;
+  $("decideList").innerHTML = open.map(i => `
+    <div class="decision">
+      <b>${esc(i.name)}</b> <span class="sub mono">${esc(i.id)}</span>
+      ${i.errorText ? `<div class="err">winget: ${esc(i.errorText)} (Exitcode ${esc(i.exitCode)})</div>` : ""}
+      <p>${esc(hintFor(i.fix, i.name))}</p>
+      <div class="actions">
+        <button data-id="${esc(i.id)}" data-act="cancel">Update abbrechen</button>
+        <button class="primary" data-id="${esc(i.id)}" data-act="continue">Update fortsetzen</button>
+      </div>
+    </div>`).join("");
+  $("decideList").querySelectorAll("button").forEach(b => b.onclick = () => resolve(b.dataset.id, b.dataset.act));
+}
+
+async function resolve(id, action) {
+  $("decideList").querySelectorAll("button").forEach(b => b.disabled = true);
+  try {
+    await api("/api/resolve", { method: "POST", body: JSON.stringify({ id, action }) });
+  } catch (e) { showMsg(e.message); }
+  poll();
 }
 
 async function quit() {

@@ -5,7 +5,7 @@
 Das WinGet Update-Center zeigt dir im Browser übersichtlich an, für welche installierten Programme es neue Versionen gibt. Du wählst aus, was aktualisiert werden soll, bestätigst – und das Tool erledigt den Rest über den Windows-Paketmanager [winget](https://learn.microsoft.com/de-de/windows/package-manager/winget/).
 Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zusätzlicher Software.
 
-<picture><img src="https://img.shields.io/badge/Version-1.3-2563eb" alt="Version"></picture>
+<picture><img src="https://img.shields.io/badge/Version-1.4-2563eb" alt="Version"></picture>
 <picture><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4" alt="Windows"></picture>
 <picture><img src="https://img.shields.io/badge/PowerShell-5.1-5391fe" alt="PowerShell"></picture>
 <picture><img src="https://img.shields.io/badge/Installation-nicht%20n%C3%B6tig-15803d" alt="Installation"></picture>
@@ -21,6 +21,7 @@ Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zus
 | ✅ **Installieren nur nach Bestätigung** | Updates per Häkchen auswählen, im Dialog bestätigen. Nichts passiert ungefragt. |
 | 🤫 **Stille Installation** | Installer laufen auf Wunsch ohne eigene Fenster (`--silent`). |
 | 📋 **Installationsprotokoll** | Status je Paket (wartet / läuft / aktualisiert / Fehler) und vollständige Ausgabe von winget – bleibt auch nach Neuladen der Seite erhalten. |
+| 🛟 **Hilfe bei Problemen** | Scheitert ein Update an einem bekannten Problem (z. B. andere Installationsart, Programm läuft noch), erklärt das Tool die Ursache und bietet „Update abbrechen“ oder „Update fortsetzen“ an. |
 | 🔁 **Erneute Suche danach** | Nach der Installation wird automatisch neu gesucht, damit du sofort siehst, was noch offen ist. |
 | 🙈 **Blockliste** | Pakete, die du nicht aktualisieren willst, kannst du dauerhaft ausblenden – und jederzeit wieder einblenden. |
 | ❓ **Unbekannte Versionen** | Auf Wunsch auch Programme anzeigen und aktualisieren, deren installierte Version winget nicht ermitteln kann. |
@@ -75,7 +76,8 @@ Mehr nicht: Das Tool nutzt das in Windows enthaltene PowerShell und deinen norma
 
 | Version | Highlights | Download |
 |---|---|---|
-| **V1.3** | Installationsprotokoll bleibt nach Neuladen der Seite sichtbar | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.3) |
+| **V1.4** | Hinweis mit „Update abbrechen“ / „Update fortsetzen“ bei bekannten Update-Problemen, verständliche Fehlertexte | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4) |
+| V1.3 | Installationsprotokoll bleibt nach Neuladen der Seite sichtbar | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.3) |
 | V1.2 | Programme mit unbekannter Version lassen sich installieren | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.2) |
 | V1.1 | Hinweis, wenn die Option „Unbekannte Versionen“ geändert wurde | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.1) |
 | V1.0 | Erste Version | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.0) |
@@ -90,7 +92,7 @@ Alle Details stehen in der `CHANGELOG.txt` der jeweiligen Version.
 winget-updater/
 ├── README.md
 ├── LICENSE
-└── WingetUpdater V1.3/                     immer die aktuelle Version
+└── WingetUpdater V1.4/                     immer die aktuelle Version
     ├── Start-WingetUpdater.cmd             Startdatei
     ├── Desktop-Verknuepfung-erstellen.cmd  legt die Desktop-Verknüpfung an
     ├── WingetUpdater.ps1                   lokaler Server, ruft winget auf
@@ -101,7 +103,7 @@ winget-updater/
     └── CHANGELOG.txt                       Änderungen je Version
 ```
 
-Ältere Versionen liegen nicht als eigene Ordner im Projekt, sondern als **Tags** (`v1.0` … `v1.3`) und als ZIP auf den [Release-Seiten](https://github.com/runFinn/winget-updater/releases).
+Ältere Versionen liegen nicht als eigene Ordner im Projekt, sondern als **Tags** (`v1.0` … `v1.4`) und als ZIP auf den [Release-Seiten](https://github.com/runFinn/winget-updater/releases).
 
 ---
 
