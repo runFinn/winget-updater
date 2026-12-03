@@ -1,3 +1,5 @@
 # Persoenliche Arbeitsversion (mit eigener Blockliste) wird nicht versioniert.
-# Versioniert und auf GitHub sind nur die Export-Ordner.
 lokale Version/
+
+# Lokales Archiv der Versandordner. Auf GitHub liegen alte Versionen als Tags und Releases.
+Export/
