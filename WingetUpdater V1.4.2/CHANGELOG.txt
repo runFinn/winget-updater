@@ -4,6 +4,15 @@ WinGet Update-Center - Changelog
 Alle Aenderungen am Tool, neueste Version zuerst.
 
 
+V.1.4.2  (03.12.2026)
+---------------------
+Behoben
+- Formatierungen korrigiert: Die Programmdateien (Start-WingetUpdater.cmd,
+  Desktop-Verknuepfung-erstellen.cmd, WingetUpdater.ps1, index.html) verwenden jetzt
+  einheitlich Windows-Zeilenenden (CRLF). Batch-Dateien mit Unix-Zeilenenden (LF)
+  koennen von der Eingabeaufforderung in Einzelfaellen falsch gelesen werden.
+
+
 V.1.4.1  (03.12.2026)
 ---------------------
 Behoben
