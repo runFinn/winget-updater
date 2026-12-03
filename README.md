@@ -1,0 +1,114 @@
+# 🔄 WinGet Update-Center
+
+**Alle Programm-Updates deines Windows-PCs auf einen Blick – und mit einem Klick installiert.**
+
+Das WinGet Update-Center zeigt dir im Browser übersichtlich an, für welche installierten Programme es neue Versionen gibt. Du wählst aus, was aktualisiert werden soll, bestätigst – und das Tool erledigt den Rest über den Windows-Paketmanager [winget](https://learn.microsoft.com/de-de/windows/package-manager/winget/).
+Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zusätzlicher Software.
+
+![Version](https://img.shields.io/badge/Version-1.3-2563eb)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391fe)
+![Installation](https://img.shields.io/badge/Installation-nicht%20n%C3%B6tig-15803d)
+
+---
+
+## ✨ Funktionen
+
+| | |
+|---|---|
+| 🔍 **Automatische Suche** | Beim Start wird sofort nach Updates gesucht – Ergebnis als übersichtliche Tabelle mit installierter und verfügbarer Version. |
+| ✅ **Installieren nur nach Bestätigung** | Updates per Häkchen auswählen, im Dialog bestätigen. Nichts passiert ungefragt. |
+| 🤫 **Stille Installation** | Installer laufen auf Wunsch ohne eigene Fenster (`--silent`). |
+| 📋 **Installationsprotokoll** | Status je Paket (wartet / läuft / aktualisiert / Fehler) und vollständige Ausgabe von winget – bleibt auch nach Neuladen der Seite erhalten. |
+| 🔁 **Erneute Suche danach** | Nach der Installation wird automatisch neu gesucht, damit du sofort siehst, was noch offen ist. |
+| 🙈 **Blockliste** | Pakete, die du nicht aktualisieren willst, dauerhaft ausblenden – und jederzeit wieder einblenden. |
+| ❓ **Unbekannte Versionen** | Auf Wunsch auch Programme anzeigen und aktualisieren, deren installierte Version winget nicht ermitteln kann. |
+| 🖥️ **Desktop-Verknüpfung** | Per Doppelklick einrichten – danach startet das Tool wie jedes andere Programm. |
+
+---
+
+## 🚀 Schnellstart
+
+1. **Herunterladen:** Unter [**Releases**](https://github.com/runFinn/winget-updater/releases/latest) die neueste `WingetUpdater-V….zip` laden.
+2. **Entpacken:** Rechtsklick auf die ZIP → *Alle extrahieren* – den Ordner an einen beliebigen Ort legen (z. B. *Dokumente*).
+3. **Einrichten:** Doppelklick auf `Desktop-Verknuepfung-erstellen.cmd`.
+4. **Starten:** Doppelklick auf **WinGet Update-Center** auf dem Desktop.
+   Der Browser öffnet sich automatisch unter `http://localhost:8765/`.
+
+> [!TIP]
+> Ohne Desktop-Verknüpfung geht es auch direkt per Doppelklick auf `Start-WingetUpdater.cmd`.
+> Läuft das Tool bereits, öffnet ein erneuter Start einfach wieder die Seite.
+
+### Voraussetzungen
+
+- Windows 10 (ab 1809) oder Windows 11
+- **winget** – unter Windows 11 vorinstalliert, sonst *App-Installer* aus dem Microsoft Store
+  (prüfen mit `winget --version` in der Eingabeaufforderung)
+
+Mehr nicht: Das Tool nutzt das in Windows enthaltene PowerShell und deinen normalen Browser.
+
+---
+
+## 🛠️ So funktioniert es
+
+```
+ Browser (Oberfläche)  ⇄  lokaler Server (PowerShell, nur localhost)  ⇄  winget
+```
+
+- `WingetUpdater.ps1` startet einen kleinen Webserver, der **nur auf deinem eigenen PC** erreichbar ist.
+- Die Oberfläche (`index.html`) zeigt die Ergebnisse von `winget upgrade` an. Ohne Paketangabe listet dieser Befehl nur auf – installiert wird erst nach deiner Bestätigung, gezielt pro Paket.
+- Beenden über den Button **Beenden** oder durch Schließen des Konsolenfensters.
+
+---
+
+## 🔒 Sicherheit
+
+- **Nur lokal:** Der Server lauscht ausschließlich auf `localhost`, nicht im Netzwerk.
+- **Zufallsschlüssel:** Jeder Aufruf benötigt einen Schlüssel, der bei jedem Start neu erzeugt wird. Fremde Webseiten können das Tool dadurch nicht fernsteuern.
+- **Kontrolliert:** Installiert wird nur, was winget selbst als Update gemeldet hat – und nur nach Bestätigung.
+
+---
+
+## 📦 Versionen
+
+| Version | Highlights | Download |
+|---|---|---|
+| **V1.3** | Installationsprotokoll bleibt nach Neuladen der Seite sichtbar | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.3) |
+| V1.2 | Programme mit unbekannter Version lassen sich installieren | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.2) |
+| V1.1 | Hinweis, wenn die Option „Unbekannte Versionen“ geändert wurde | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.1) |
+| V1.0 | Erste Version | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.0) |
+
+Alle Details stehen in der `CHANGELOG.txt` der jeweiligen Version.
+
+---
+
+## 📁 Aufbau des Projekts
+
+```
+winget-updater/
+└── Export/
+    ├── WingetUpdater V1.0- Export/
+    ├── WingetUpdater V1.1- Export/
+    ├── WingetUpdater V1.2- Export/
+    └── WingetUpdater V1.3- Export/
+        ├── Start-WingetUpdater.cmd             Startdatei
+        ├── Desktop-Verknuepfung-erstellen.cmd  legt die Desktop-Verknüpfung an
+        ├── WingetUpdater.ps1                   lokaler Server, ruft winget auf
+        ├── index.html                          Oberfläche im Browser
+        ├── blocklist.json                      ausgeblendete Pakete
+        ├── LIESMICH.txt                        ausführliche Anleitung
+        └── CHANGELOG.txt                       Änderungen je Version
+```
+
+---
+
+## 🩺 Probleme?
+
+| Meldung | Lösung |
+|---|---|
+| *Port 8765 ist belegt* | Ein anderes Programm nutzt den Port. Beenden oder anderen Port wählen: `Start-WingetUpdater.cmd -Port 8766` |
+| *winget wurde nicht gefunden* | *App-Installer* aus dem Microsoft Store installieren bzw. aktualisieren. |
+| Seite zeigt *Nicht verbunden* | `index.html` wurde direkt geöffnet – immer über die Verknüpfung bzw. `Start-WingetUpdater.cmd` starten. |
+| Desktop-Verknüpfung geht nicht mehr | Der Ordner wurde verschoben: `Desktop-Verknuepfung-erstellen.cmd` erneut ausführen. |
+
+Die ausführliche Anleitung liegt als `LIESMICH.txt` in jedem Download.
