@@ -1,5 +1,5 @@
-WinGet Update-Center  V.1.4
-===========================
+WinGet Update-Center  V.1.4.1
+=============================
 
 Kleines Tool fuer Windows 10/11, das installierte Programme ueber winget auf
 Updates prueft, sie im Browser als Uebersicht anzeigt und ausgewaehlte Updates
@@ -47,6 +47,8 @@ BEDIENUNG
        wird mit Administratorrechten wiederholt.
      - Programm laeuft noch: Programm schliessen, das Update wird erneut versucht.
   Bei Administratorrechten fragt Windows nach Bestaetigung (UAC).
+  Alle Entscheidungen lassen sich sofort treffen, auch waehrend ein Update laeuft.
+  Fortgesetzte Updates werden nacheinander abgearbeitet.
   Andere Fehler werden im Protokoll mit Erklaerung angezeigt; der Text erscheint
   auch, wenn man mit der Maus auf "Fehler" zeigt.
 - Nach der Installation (und allen Entscheidungen) wird automatisch erneut gesucht.
@@ -95,6 +97,8 @@ SICHERHEIT
 VERSIONEN
 ---------
 (Ausfuehrlich in CHANGELOG.txt)
+V.1.4.1 Fehler behoben: Bei mehreren noetigen Entscheidungen verschwand das Feld nach
+        der ersten Entscheidung, bis das laufende Update fertig war.
 V.1.4   Bei bekannten Update-Problemen (andere Installationsart, Deinstallation
         fehlgeschlagen, Programm laeuft noch) Hinweis mit "Update abbrechen" /
         "Update fortsetzen"; Fehler mit verstaendlichem Text.

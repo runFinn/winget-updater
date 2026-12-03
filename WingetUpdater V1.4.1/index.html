@@ -165,7 +165,7 @@
 <script>
 const TOKEN = "__TOKEN__";
 const $ = id => document.getElementById(id);
-let packages = [], statusById = {}, logFrom = 0, busy = false;
+let packages = [], statusById = {}, logFrom = 0, busy = false, polling = false, decideKey = "";
 let searchedUnknown = null;   // Stand der Option bei der letzten erfolgreichen Suche
 
 // Hinweis zeigen, wenn die Option nicht mehr zur angezeigten Liste passt
@@ -269,6 +269,7 @@ async function install() {
 }
 
 async function poll() {
+  polling = true;   // es gibt immer nur eine Abfrageschleife
   try {
     const s = await api("/api/status?from=" + logFrom);
     s.log = toArr(s.log); s.items = toArr(s.items);
@@ -289,11 +290,15 @@ async function poll() {
     let summary = `Fertig: ${count("ok")} erfolgreich, ${count("error")} fehlgeschlagen`;
     if (count("cancelled")) summary += `, ${count("cancelled")} abgebrochen`;
     if (open.length) summary += ` · ${open.length} ${open.length === 1 ? "wartet" : "warten"} auf deine Entscheidung`;
-    $("logState").innerHTML = s.running ? `<span class="spinner"></span>&nbsp; ${done} / ${s.items.length} erledigt` : esc(summary);
-    renderDecisions(s.running ? [] : open);
+    const waiting = open.length ? ` · ${open.length} ${open.length === 1 ? "wartet" : "warten"} auf deine Entscheidung` : "";
+    $("logState").innerHTML = s.running ? `<span class="spinner"></span>&nbsp; ${done} / ${s.items.length} erledigt${esc(waiting)}` : esc(summary);
+    renderDecisions(open);   // bleibt auch während eines laufenden Updates sichtbar
     if (s.running) setTimeout(poll, 1000);
-    else if (open.length) setBusy(true);   // erst entscheiden, dann geht es weiter
-    else { setBusy(false); check(); }      // nach Abschluss automatisch erneut nach Updates suchen
+    else {
+      polling = false;
+      if (open.length) setBusy(true);   // erst entscheiden, dann geht es weiter
+      else { setBusy(false); check(); } // nach Abschluss automatisch erneut nach Updates suchen
+    }
   } catch (e) { showMsg(e.message); setTimeout(poll, 2000); }
 }
 
@@ -308,6 +313,10 @@ const hintFor = (fix, name) => ({
 }[fix] || "");
 
 function renderDecisions(open) {
+  // nur neu aufbauen, wenn sich die offenen Entscheidungen geändert haben (sonst gingen Klicks verloren)
+  const key = open.map(i => i.id).join("|");
+  if (key === decideKey) return;
+  decideKey = key;
   $("decide").hidden = !open.length;
   $("decideList").innerHTML = open.map(i => `
     <div class="decision">
@@ -323,11 +332,14 @@ function renderDecisions(open) {
 }
 
 async function resolve(id, action) {
-  $("decideList").querySelectorAll("button").forEach(b => b.disabled = true);
+  $("decideList").querySelectorAll(`button[data-id="${CSS.escape(id)}"]`).forEach(b => b.disabled = true);
   try {
     await api("/api/resolve", { method: "POST", body: JSON.stringify({ id, action }) });
-  } catch (e) { showMsg(e.message); }
-  poll();
+  } catch (e) {
+    showMsg(e.message);
+    $("decideList").querySelectorAll(`button[data-id="${CSS.escape(id)}"]`).forEach(b => b.disabled = false);
+  }
+  if (!polling) poll();   // läuft die Abfrageschleife schon, übernimmt sie die Änderung
 }
 
 async function quit() {
