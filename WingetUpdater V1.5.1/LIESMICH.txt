@@ -1,4 +1,4 @@
-WinGet Update-Center  V.1.5
+WinGet Update-Center  V.1.5.1
 =============================
 
 Kleines Tool fuer Windows 10/11, das installierte Programme ueber winget auf
@@ -102,6 +102,7 @@ SICHERHEIT
 VERSIONEN
 ---------
 (Ausfuehrlich in CHANGELOG.txt)
+V.1.5.1 Fehler behoben: Hinweise unter "Zuletzt geprueft" wurden ungluecklich umbrochen.
 V.1.5   Hinweis mit "Anzeigen" bei unbekannten Versionen, Blockliste nach Paket-ID,
         hervorgehobene naechste Aktion, mehrere kleine Fehler behoben.
 V.1.4.3 Formatierungen vereinheitlicht (Zeilenenden der Lizenzdatei im GitHub-Projekt).

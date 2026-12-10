@@ -4,6 +4,14 @@ WinGet Update-Center - Changelog
 Alle Aenderungen am Tool, neueste Version zuerst.
 
 
+V.1.5.1  (10.12.2026)
+---------------------
+Behoben
+- Hinweise unter "Zuletzt geprueft" (z. B. "Ausgeblendet (Blockliste): ...")
+  stehen jetzt jeweils in einer eigenen Zeile und werden nicht mehr mitten im
+  Satz umbrochen. Bei schmalem Fenster rutschen die Buttons unter den Titel.
+
+
 V.1.5  (10.12.2026)
 -------------------
 Neu
