@@ -5,11 +5,26 @@
 Das WinGet Update-Center zeigt dir im Browser übersichtlich an, für welche installierten Programme es neue Versionen gibt. Du wählst aus, was aktualisiert werden soll, bestätigst – und das Tool erledigt den Rest über den Windows-Paketmanager [winget](https://learn.microsoft.com/de-de/windows/package-manager/winget/).
 Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zusätzlicher Software.
 
-<picture><img src="https://img.shields.io/badge/Version-1.4.3-2563eb" alt="Version"></picture>
+<picture><img src="https://img.shields.io/badge/Version-1.5-2563eb" alt="Version"></picture>
 <picture><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4" alt="Windows"></picture>
 <picture><img src="https://img.shields.io/badge/PowerShell-5.1-5391fe" alt="PowerShell"></picture>
 <picture><img src="https://img.shields.io/badge/Installation-nicht%20n%C3%B6tig-15803d" alt="Installation"></picture>
 <picture><img src="https://img.shields.io/badge/Lizenz-MIT-6b7280" alt="Lizenz"></picture>
+
+<picture><img src="docs/liste.png" alt="Update-Liste des WinGet Update-Centers" width="820"></picture>
+
+<details>
+<summary>🇬🇧 English summary</summary>
+
+WinGet Update-Center shows available updates for your installed Windows programs in your browser and installs the ones you select, using the built-in package manager [winget](https://learn.microsoft.com/windows/package-manager/winget/). Nothing to install: it runs on the PowerShell that ships with Windows and only listens on `localhost`.
+
+- **Download:** the latest `WingetUpdater-V….zip` from [Releases](https://github.com/runFinn/winget-updater/releases/latest), extract it anywhere.
+- **Start:** double-click `Desktop-Verknuepfung-erstellen.cmd` once to create a desktop shortcut, or run `Start-WingetUpdater.cmd` directly.
+- **Features:** installs only after confirmation, silent mode, live install log, help with known update problems, blocklist for packages you want to skip.
+- **Language:** the user interface is German.
+- **License:** MIT, use at your own risk.
+
+</details>
 
 ---
 
@@ -23,9 +38,11 @@ Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zus
 | 📋 **Installationsprotokoll** | Status je Paket (wartet / läuft / aktualisiert / Fehler) und vollständige Ausgabe von winget – bleibt auch nach Neuladen der Seite erhalten. |
 | 🛟 **Hilfe bei Problemen** | Scheitert ein Update an einem bekannten Problem (z. B. andere Installationsart, Programm läuft noch), erklärt das Tool die Ursache und bietet „Update abbrechen“ oder „Update fortsetzen“ an. |
 | 🔁 **Erneute Suche danach** | Nach der Installation wird automatisch neu gesucht, damit du sofort siehst, was noch offen ist. |
-| 🙈 **Blockliste** | Pakete, die du nicht aktualisieren willst, kannst du dauerhaft ausblenden – und jederzeit wieder einblenden. |
-| ❓ **Unbekannte Versionen** | Auf Wunsch auch Programme anzeigen und aktualisieren, deren installierte Version winget nicht ermitteln kann. |
+| 🙈 **Blockliste** | Pakete, die du nicht aktualisieren willst, kannst du dauerhaft ausblenden – und jederzeit wieder einblenden. Gespeichert wird die Paket-ID, damit der Eintrag auch bei geändertem Namen greift. |
+| ❓ **Unbekannte Versionen** | Auf Wunsch auch Programme anzeigen und aktualisieren, deren installierte Version winget nicht ermitteln kann. Ein Hinweis zeigt, wenn es solche gibt. |
 | 🖥️ **Desktop-Verknüpfung** | Per Doppelklick einrichten – danach startet das Tool wie jedes andere Programm. |
+
+<picture><img src="docs/entscheidung.png" alt="Hinweis mit Update abbrechen und Update fortsetzen" width="820"></picture>
 
 ---
 
@@ -76,8 +93,7 @@ Mehr nicht: Das Tool nutzt das in Windows enthaltene PowerShell und deinen norma
 
 | Version | Highlights | Download |
 |---|---|---|
-| **V1.4.3** | Formatierungen vereinheitlicht (Zeilenenden der Lizenzdatei) | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.3) |
-| V1.4.2 | Formatierungen korrigiert (einheitliche Windows-Zeilenenden) | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.2) |
+| **V1.5** | Hinweis mit „Anzeigen“ bei unbekannten Versionen, Blockliste nach Paket-ID, hervorgehobene nächste Aktion, kleine Fehler behoben | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.5) |
 | V1.4.1 | Fehlerbehebung: Alle Entscheidungen lassen sich sofort treffen, auch während ein Update läuft | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.1) |
 | V1.4 | Hinweis mit „Update abbrechen“ / „Update fortsetzen“ bei bekannten Update-Problemen, verständliche Fehlertexte | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4) |
 | V1.3 | Installationsprotokoll bleibt nach Neuladen der Seite sichtbar | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.3) |
@@ -85,7 +101,7 @@ Mehr nicht: Das Tool nutzt das in Windows enthaltene PowerShell und deinen norma
 | V1.1 | Hinweis, wenn die Option „Unbekannte Versionen“ geändert wurde | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.1) |
 | V1.0 | Erste Version | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.0) |
 
-Neue Funktionen erhöhen die zweite Stelle (V1.5), reine Fehlerbehebungen bekommen eine dritte (V1.4.1). Alle Details stehen in der `CHANGELOG.txt` der jeweiligen Version.
+Neue Funktionen erhöhen die zweite Stelle (V1.5), reine Fehlerbehebungen bekommen eine dritte (V1.4.1). Alle Details stehen in der `CHANGELOG.txt` der jeweiligen Version – dort auch V1.4.2 und V1.4.3, die nur Formatierungen geändert haben und keinen eigenen Download haben.
 
 ---
 
@@ -95,7 +111,8 @@ Neue Funktionen erhöhen die zweite Stelle (V1.5), reine Fehlerbehebungen bekomm
 winget-updater/
 ├── README.md
 ├── LICENSE
-└── WingetUpdater V1.4.3/                   immer die aktuelle Version
+├── docs/                                   Bilder für diese Seite
+└── WingetUpdater V1.5/                     immer die aktuelle Version
     ├── Start-WingetUpdater.cmd             Startdatei
     ├── Desktop-Verknuepfung-erstellen.cmd  legt die Desktop-Verknüpfung an
     ├── WingetUpdater.ps1                   lokaler Server, ruft winget auf
@@ -106,7 +123,7 @@ winget-updater/
     └── CHANGELOG.txt                       Änderungen je Version
 ```
 
-Ältere Versionen liegen nicht als eigene Ordner im Projekt, sondern als **Tags** (`v1.0` … `v1.4.3`) und als ZIP auf den [Release-Seiten](https://github.com/runFinn/winget-updater/releases).
+Ältere Versionen liegen nicht als eigene Ordner im Projekt, sondern als **Tags** (`v1.0` … `v1.5`) und als ZIP auf den [Release-Seiten](https://github.com/runFinn/winget-updater/releases).
 
 ---
 

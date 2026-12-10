@@ -1,5 +1,5 @@
 ﻿<#
-  WinGet Update-Center  V.1.4.3
+  WinGet Update-Center  V.1.5
   Startet einen lokalen Webserver (nur localhost), zeigt verfuegbare winget-Updates
   im Browser an und installiert ausgewaehlte Updates nach Bestaetigung.
 
@@ -23,26 +23,58 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 $Root   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Token  = [guid]::NewGuid().ToString('N')     # schuetzt die API vor fremden Webseiten (CSRF)
 $Prefix = "http://localhost:$Port/"
-$Version = 'V.1.4.3'   # wird in Konsole und Oberflaeche angezeigt
+$Version = 'V.1.5'   # wird in Konsole und Oberflaeche angezeigt
 
 # ---------------------------------------------------------------- Blockliste
-# Pakete (exakter Name, wie winget ihn ausgibt), die nicht angezeigt werden.
-# Gespeichert in blocklist.json neben dem Skript, bearbeitbar ueber die Oberflaeche.
+# Pakete, die nicht angezeigt werden. Gespeichert in blocklist.json neben dem Skript, bearbeitbar ueber die Oberflaeche.
+# Eintrag mit ID:  {"id":"Mozilla.Firefox","name":"Mozilla Firefox"}  - massgeblich ist die ID, der Name dient nur zur Anzeige.
+# Eintrag als Text: "Mozilla Firefox"  (aeltere Versionen oder manuell eingegeben) - passt auf Name oder ID und
+#                   wird beim ersten Treffer automatisch auf die ID umgestellt.
 $BlocklistFile = Join-Path $Root 'blocklist.json'
 
-function Save-Blocklist([string[]]$names) {
-    $json = ConvertTo-Json -InputObject @($names | Sort-Object -Unique) -Compress
+function ConvertTo-BlockEntry($e) {
+    if ($null -eq $e) { return }
+    if ($e -is [string]) { $id = ''; $name = $e.Trim() }
+    else { $id = "$($e.id)".Trim(); $name = "$($e.name)".Trim() }
+    if (-not $name) { $name = $id }
+    if ($name -and $name.Length -le 200 -and $id.Length -le 200) { [pscustomobject]@{ id = $id; name = $name } }
+}
+function Get-BlockKey($e) { if ($e.id) { $e.id } else { $e.name } }
+function Save-Blocklist($entries) {
+    $seen = @{}; $out = @()
+    foreach ($e in @($entries | Where-Object { $_ } | Sort-Object name)) {
+        $k = (Get-BlockKey $e).ToLowerInvariant()
+        if ($seen.ContainsKey($k)) { continue }
+        $seen[$k] = $true
+        if ($e.id) { $out += [ordered]@{ id = $e.id; name = $e.name } } else { $out += $e.name }
+    }
+    $json = ConvertTo-Json -InputObject @($out) -Compress
     [IO.File]::WriteAllText($BlocklistFile, $json, (New-Object Text.UTF8Encoding $false))
 }
 function Read-Blocklist {
-    if (-not (Test-Path $BlocklistFile)) {
-        # Standard: "Dia (nur entfernen)" ist kein echtes Update (installierte Version unbekannt)
-        Save-Blocklist @('Dia (nur entfernen)')
+    if (-not (Test-Path $BlocklistFile)) { Save-Blocklist @() }   # Standard: leere Liste
+    try {
+        $text = [IO.File]::ReadAllText($BlocklistFile, [Text.Encoding]::UTF8)
+        if (-not $text.Trim()) { return @() }
+        @($text | ConvertFrom-Json | ForEach-Object { $_ } | ForEach-Object { ConvertTo-BlockEntry $_ })
     }
-    try { @([IO.File]::ReadAllText($BlocklistFile, [Text.Encoding]::UTF8) | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { "$_".Trim() } | ForEach-Object { "$_" }) }
     catch { Write-Host "blocklist.json ist ungueltig und wird ignoriert: $_" -ForegroundColor Yellow; @() }
 }
-$IgnoreNames = @(Read-Blocklist)
+# Steht das Paket auf der Blockliste? Texteintraege werden dabei auf die ID umgestellt (gespeichert in Get-WingetUpdates).
+function Test-Blocked($pkg) {
+    foreach ($e in $Blocklist) {
+        if ($e.id) { if ($e.id -eq $pkg.id) { return $true }; continue }
+        if ($e.name -eq $pkg.name -or $e.name -eq $pkg.id) {
+            $e.id = $pkg.id
+            if ($e.name -eq $pkg.id) { $e.name = $pkg.name }
+            $script:BlocklistChanged = $true
+            return $true
+        }
+    }
+    $false
+}
+$Blocklist = @(Read-Blocklist)
+$BlocklistChanged = $false
 
 # ---------------------------------------------------------------- winget-Ausgabe parsen
 function Get-CleanLines([string[]]$raw) {
@@ -107,27 +139,32 @@ function Get-WingetUpdates([bool]$includeUnknown) {
     $raw = & winget @wgArgs 2>&1 | ForEach-Object { "$_" }
     $lines = @(Get-CleanLines $raw)
     $all   = @(ConvertFrom-WingetTable $lines)
-    $pkgs  = @($all | Where-Object { $IgnoreNames -notcontains $_.name })
-    $ignored = @($all | Where-Object { $IgnoreNames -contains $_.name } | ForEach-Object { $_.name })
-    # winget-Hinweise (z. B. zu --include-unknown) nur, wenn winget selbst keine Tabelle geliefert hat
+    $pkgs  = @($all | Where-Object { -not (Test-Blocked $_) })
+    $ignored = @($all | Where-Object { Test-Blocked $_ } | ForEach-Object { $_.name })
+    # Sonstige winget-Hinweise nur, wenn winget keine Tabelle geliefert hat. Den Hinweis auf --include-unknown
+    # ersetzt die Oberflaeche durch einen eigenen Text (unknownCount).
     $notes = @()
     if ($all.Count -eq 0) {
-        $notes = @($lines | Where-Object { $_ -and $_ -notmatch '^-+$' -and $_ -notmatch '^\s*[-\\|/]\s*$' } |
+        $notes = @($lines | Where-Object { $_ -and $_ -notmatch '^-+$' -and $_ -notmatch '^\s*[-\\|/]\s*$' -and $_ -notmatch 'include-unknown' } |
                    Select-Object -Last 3)
     }
-    # Hinweis auf --include-unknown nur zeigen, wenn dadurch wirklich Pakete dazukommen,
-    # die nicht auf der Ignorierliste stehen (sonst sieht der Nutzer danach nur "Alles aktuell")
-    if (-not $includeUnknown -and ($notes -match 'include-unknown')) {
+    # Pakete mit unbekannter installierter Version zaehlen, die nicht auf der Blockliste stehen
+    $unknownCount = 0
+    if (-not $includeUnknown -and ($lines -match 'include-unknown')) {
         $raw2  = & winget @($wgArgs + '--include-unknown') 2>&1 | ForEach-Object { "$_" }
         $all2  = @(ConvertFrom-WingetTable @(Get-CleanLines $raw2))
         $known = @($all | ForEach-Object { $_.id })
         $extra = @($all2 | Where-Object { $known -notcontains $_.id })
-        if (@($extra | Where-Object { $IgnoreNames -notcontains $_.name }).Count -eq 0) {
-            $notes = @()
-            $ignored = @($ignored + @($extra | ForEach-Object { $_.name }) | Select-Object -Unique)
-        }
+        $unknownCount = @($extra | Where-Object { -not (Test-Blocked $_) }).Count
+        $ignored = @($ignored + @($extra | Where-Object { Test-Blocked $_ } | ForEach-Object { $_.name }) | Select-Object -Unique)
     }
-    [pscustomobject]@{ packages = $pkgs; notes = $notes; ignored = $ignored; checkedAt = (Get-Date).ToString('dd.MM.yyyy HH:mm:ss') }
+    if ($script:BlocklistChanged) {
+        Save-Blocklist $Blocklist
+        $script:BlocklistChanged = $false
+        Write-Host "$(Get-Date -f HH:mm:ss)  Blockliste auf Paket-IDs umgestellt."
+    }
+    [pscustomobject]@{ packages = $pkgs; notes = $notes; ignored = $ignored; unknownCount = $unknownCount
+                       checkedAt = (Get-Date).ToString('dd.MM.yyyy HH:mm:ss') }
 }
 
 # ---------------------------------------------------------------- Installation im Hintergrund
@@ -167,7 +204,8 @@ $UpgradeScript = {
     function Invoke-WingetElevated([string[]]$a) {
         $out = Join-Path $env:TEMP ('WingetUpdater-' + [guid]::NewGuid().ToString('N') + '.log')
         $list = ($a | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ','
-        $cmd = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; `$a = @($list); & winget @a *> '$out'; exit `$LASTEXITCODE"
+        $outQ = $out -replace "'", "''"   # Apostroph im Pfad (z. B. Benutzer O'Neil) schuetzen
+        $cmd = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; `$a = @($list); & winget @a *> '$outQ'; exit `$LASTEXITCODE"
         $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
         Add-Log '(mit Administratorrechten - bitte die Windows-Abfrage bestätigen)'
         try {
@@ -277,16 +315,26 @@ function Start-Jobs($jobs) {
         foreach ($j in @($jobs)) { [void]$State.queue.Add($j) }
         if (-not $State.running) {
             $State.running = $true
+            Close-Worker   # vorherigen, bereits beendeten Durchlauf freigeben
             $ps = [powershell]::Create()
             [void]$ps.AddScript($UpgradeScript).AddArgument($State).AddArgument([bool]$State.silent)
-            [void]$ps.BeginInvoke()
+            $State.worker = $ps
+            $State.handle = $ps.BeginInvoke()
         }
     } finally { [System.Threading.Monitor]::Exit($State.queue) }
 }
 
+# Hintergrund-Prozess des letzten Durchlaufs freigeben (nur aufrufen, wenn kein Durchlauf laeuft)
+function Close-Worker {
+    if (-not $State.worker) { return }
+    try { [void]$State.worker.EndInvoke($State.handle) } catch { }
+    $State.worker.Dispose()
+    $State.worker = $null; $State.handle = $null
+}
+
 function Start-Upgrade($pkgs, [bool]$silent) {
     $State.items = @($pkgs | ForEach-Object {
-        [hashtable]::Synchronized(@{ id = $_.id; name = $_.name; source = $_.source; explicit = [bool]$_.explicit; unknown = ("$($_.version)" -notmatch '^\d')
+        [hashtable]::Synchronized(@{ id = $_.id; name = $_.name; source = $_.source; version = "$($_.version)"; available = "$($_.available)"; explicit = [bool]$_.explicit; unknown = ("$($_.version)" -notmatch '^\d')
                                      status = 'pending'; exitCode = $null; fix = $null; errorText = '' })
     })
     $State.log.Clear()
@@ -382,7 +430,7 @@ try {
                     $log = @($State.log.ToArray())
                     $newLines = @()
                     if ($from -lt $log.Count) { $newLines = @($log[$from..($log.Count - 1)]) }
-                    $statusItems = @($State.items | ForEach-Object { @{ id = $_.id; name = $_.name; status = $_.status; exitCode = $_.exitCode; fix = $_.fix; errorText = $_.errorText } })
+                    $statusItems = @($State.items | ForEach-Object { @{ id = $_.id; name = $_.name; version = $_.version; available = $_.available; source = $_.source; status = $_.status; exitCode = $_.exitCode; fix = $_.fix; errorText = $_.errorText } })
                     Send-Json $ctx @{
                         running = [bool]$State.running
                         items   = $statusItems
@@ -414,20 +462,19 @@ try {
                 }
 
                 'GET /api/blocklist' {
-                    Send-Json $ctx @{ names = @($IgnoreNames) }
+                    Send-Json $ctx @{ entries = @($Blocklist) }
                 }
 
                 'POST /api/blocklist' {
-                    # Body: { add: ["Name", ...], remove: ["Name", ...] }
+                    # Body: { add: [{id, name} | "Name oder ID", ...], remove: ["ID oder Name", ...] }
                     $body = Read-Body $ctx | ConvertFrom-Json
-                    $add = @($body.add | Where-Object { $_ } | ForEach-Object { "$_".Trim() } |
-                             Where-Object { $_ -and $_.Length -le 200 })
+                    $add = @($body.add | ForEach-Object { ConvertTo-BlockEntry $_ })
                     $remove = @($body.remove | ForEach-Object { "$_" })
-                    $new = @(@($IgnoreNames) + $add | Where-Object { $remove -notcontains $_ } | Sort-Object -Unique)
+                    $new = @(@($Blocklist) + $add | Where-Object { $remove -notcontains (Get-BlockKey $_) })
                     Save-Blocklist $new
-                    $IgnoreNames = @(Read-Blocklist)
-                    Write-Host "$(Get-Date -f HH:mm:ss)  Blockliste: $($IgnoreNames -join ', ')"
-                    Send-Json $ctx @{ names = @($IgnoreNames) }
+                    $Blocklist = @(Read-Blocklist)
+                    Write-Host "$(Get-Date -f HH:mm:ss)  Blockliste: $(($Blocklist | ForEach-Object { Get-BlockKey $_ }) -join ', ')"
+                    Send-Json $ctx @{ entries = @($Blocklist) }
                 }
 
                 'POST /api/shutdown' {
@@ -444,6 +491,7 @@ try {
         }
     }
 } finally {
+    if (-not $State.running) { Close-Worker }
     $listener.Stop()
     $listener.Close()
     Write-Host 'WinGet Update-Center beendet.'

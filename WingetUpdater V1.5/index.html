@@ -77,6 +77,10 @@
   #stale { padding: 10px 14px; color: var(--warn); border-bottom: 1px solid var(--line);
            background: color-mix(in srgb, var(--warn) 10%, transparent); }
   button.highlight { border-color: var(--warn); box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 45%, transparent); }
+  #unknownHint { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--line);
+                 background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  #unknownHint[hidden] { display: none; }
+  #unknownHint button { padding: 4px 12px; }
   #msg { padding: 10px 14px; color: var(--err); display: none; border-bottom: 1px solid var(--line); }
 </style>
 </head>
@@ -97,14 +101,15 @@
 
   <section class="panel">
     <div class="toolbar">
-      <button id="btnCheck">Nach Updates suchen</button>
+      <button class="primary" id="btnCheck">Nach Updates suchen</button>
       <label class="opt"><input type="checkbox" id="optUnknown"> Unbekannte Versionen einbeziehen</label>
       <label class="opt"><input type="checkbox" id="optSilent" checked> Still installieren (--silent)</label>
       <span class="spacer"></span>
       <span class="sub" id="selInfo"></span>
-      <button class="primary" id="btnInstall" disabled>Ausgewählte installieren</button>
+      <button id="btnInstall" disabled>Ausgewählte installieren</button>
     </div>
     <div id="stale" hidden>Option „Unbekannte Versionen einbeziehen“ wurde geändert – die Liste ist nicht mehr aktuell. Bitte auf „Nach Updates suchen“ klicken.</div>
+    <div id="unknownHint" hidden><span id="unknownText"></span><button id="btnShowUnknown">Anzeigen</button></div>
     <div id="msg"></div>
     <table>
       <thead>
@@ -140,11 +145,11 @@
 
 <dialog id="dlgAdd">
   <h3>Zur Blockliste hinzufügen</h3>
-  <div class="sub">Pakete auf der Blockliste werden bei der Suche nicht mehr angezeigt. Maßgeblich ist der exakte Name, wie winget ihn ausgibt.</div>
+  <div class="sub">Pakete auf der Blockliste werden bei der Suche nicht mehr angezeigt. Gespeichert wird die Paket-ID – so greift der Eintrag auch, wenn sich der Name ändert.</div>
   <ul class="checklist" id="addList"></ul>
   <div class="field">
-    <label class="sub" for="addName">Oder Paketname manuell eingeben:</label>
-    <input type="text" id="addName" maxlength="200" placeholder="z. B. Dia (nur entfernen)">
+    <label class="sub" for="addName">Oder Paket-ID bzw. Paketname manuell eingeben:</label>
+    <input type="text" id="addName" maxlength="200" placeholder="z. B. Mozilla.Firefox oder Mozilla Firefox">
   </div>
   <div class="actions">
     <button id="addCancel">Abbrechen</button>
@@ -167,6 +172,7 @@ const TOKEN = "__TOKEN__";
 const $ = id => document.getElementById(id);
 let packages = [], statusById = {}, logFrom = 0, busy = false, polling = false, decideKey = "";
 let searchedUnknown = null;   // Stand der Option bei der letzten erfolgreichen Suche
+let unknownCount = 0;         // Pakete mit unbekannter Version, die erst mit der Option erscheinen
 
 // Hinweis zeigen, wenn die Option nicht mehr zur angezeigten Liste passt
 function updateStale() {
@@ -192,11 +198,14 @@ function updateSel() {
   const n = selected().length;
   $("selInfo").textContent = packages.length ? `${n} von ${packages.length} ausgewählt` : "";
   $("btnInstall").disabled = busy || n === 0;
+  // Hauptaktion hervorheben: ohne Auswahl die Suche, mit Auswahl die Installation
+  $("btnInstall").classList.toggle("primary", n > 0);
+  $("btnCheck").classList.toggle("primary", n === 0);
   $("chkAll").checked = packages.length > 0 && n === packages.length;
 }
 function setBusy(b) {
   busy = b;
-  ["btnCheck", "btnQuit", "chkAll", "btnBlockAdd", "btnBlockRemove", "optUnknown"].forEach(id => $(id).disabled = b);
+  ["btnCheck", "btnQuit", "chkAll", "btnBlockAdd", "btnBlockRemove", "optUnknown", "btnShowUnknown"].forEach(id => $(id).disabled = b);
   document.querySelectorAll(".pkg").forEach(c => c.disabled = b);
   updateSel();
 }
@@ -204,7 +213,9 @@ function setBusy(b) {
 function render() {
   const tb = $("rows");
   if (!packages.length) {
-    tb.innerHTML = `<tr><td colspan="7" class="empty">Alles aktuell – keine Updates verfügbar. 🎉</td></tr>`;
+    tb.innerHTML = unknownCount
+      ? `<tr><td colspan="7" class="empty">Keine Updates mit bekannter Version.</td></tr>`
+      : `<tr><td colspan="7" class="empty">Alles aktuell – keine Updates verfügbar. 🎉</td></tr>`;
     updateSel(); return;
   }
   tb.innerHTML = packages.map(p => {
@@ -230,6 +241,11 @@ async function check() {
   try {
     const res = await api("/api/updates?unknown=" + (unknown ? 1 : 0));
     packages = toArr(res.packages); statusById = {};
+    unknownCount = Number(res.unknownCount) || 0;
+    $("unknownText").textContent = unknownCount === 1
+      ? "1 Programm mit unbekannter installierter Version gefunden."
+      : `${unknownCount} Programme mit unbekannter installierter Version gefunden.`;
+    $("unknownHint").hidden = !unknownCount;
     searchedUnknown = unknown; updateStale();
     const notes = toArr(res.notes);
     $("checked").textContent = "Zuletzt geprüft: " + res.checkedAt;
@@ -241,6 +257,7 @@ async function check() {
     const note = parts.join(" · ");
     $("note").textContent = note; $("note").hidden = !note;
   } catch (e) {
+    unknownCount = 0; $("unknownHint").hidden = true;
     $("rows").innerHTML = `<tr><td colspan="7" class="empty">Prüfung fehlgeschlagen.</td></tr>`;
     showMsg(e.message);
   } finally { setBusy(false); }
@@ -361,13 +378,13 @@ async function saveBlocklist(change) {
 
 $("btnBlockAdd").onclick = () => {
   $("addList").innerHTML = packages.length
-    ? packages.map(p => checkItem(p.name, p.name, p.id)).join("")
+    ? packages.map(p => checkItem(p.id, p.name, p.id)).join("")
     : `<li class="none">Aktuell werden keine Pakete angezeigt.</li>`;
   $("addName").value = "";
   $("dlgAdd").showModal();
 };
 $("addOk").onclick = () => {
-  const add = checkedIn("addList");
+  const add = checkedIn("addList").map(id => ({ id, name: (packages.find(p => p.id === id) || {}).name || id }));
   const manual = $("addName").value.trim();
   if (manual) add.push(manual);
   $("dlgAdd").close();
@@ -376,12 +393,12 @@ $("addOk").onclick = () => {
 $("addCancel").onclick = () => $("dlgAdd").close();
 
 $("btnBlockRemove").onclick = async () => {
-  let names = [];
-  try { names = toArr((await api("/api/blocklist")).names); } catch (e) { showMsg(e.message); return; }
-  $("removeList").innerHTML = names.length
-    ? names.map(n => checkItem(n, n)).join("")
+  let entries = [];
+  try { entries = toArr((await api("/api/blocklist")).entries); } catch (e) { showMsg(e.message); return; }
+  $("removeList").innerHTML = entries.length
+    ? entries.map(e => checkItem(e.id || e.name, e.name, e.id)).join("")
     : `<li class="none">Die Blockliste ist leer.</li>`;
-  $("removeOk").disabled = !names.length;
+  $("removeOk").disabled = !entries.length;
   $("dlgRemove").showModal();
 };
 $("removeOk").onclick = () => {
@@ -393,21 +410,23 @@ $("removeCancel").onclick = () => $("dlgRemove").close();
 
 $("btnCheck").onclick = check;
 $("optUnknown").onchange = updateStale;
+$("btnShowUnknown").onclick = () => { $("optUnknown").checked = true; check(); };
 $("btnInstall").onclick = askInstall;
 $("dlgOk").onclick = install;
 $("dlgCancel").onclick = () => $("dlg").close();
 $("btnQuit").onclick = quit;
 $("chkAll").onchange = e => { document.querySelectorAll(".pkg").forEach(c => c.checked = e.target.checked); updateSel(); };
 
-// Seite direkt als Datei geöffnet (file://) -> ohne lokalen Server funktioniert nichts
+// Seite direkt als Datei geöffnet (file://) -> ohne lokalen Server funktioniert nichts.
+// Der Port ist hier unbekannt (Start mit -Port möglich), daher nur der Standard als Beispiel.
 const SERVER_URL = "http://localhost:8765/";
 function showNoServer() {
   if ($("version").textContent.startsWith("__")) $("version").hidden = true;
   $("rows").innerHTML = `<tr><td colspan="7" class="empty">
     <b>Die Seite ist nicht mit dem lokalen Server verbunden.</b><br>
     Bitte das Tool über <span class="mono">Start-WingetUpdater.cmd</span> starten –
-    die Seite öffnet sich dann automatisch unter
-    <a href="${SERVER_URL}">${SERVER_URL}</a>.</td></tr>`;
+    die Seite öffnet sich dann automatisch im Browser<br>
+    (normalerweise unter <a href="${SERVER_URL}">${SERVER_URL}</a>).</td></tr>`;
   $("checked").textContent = "Nicht verbunden";
   ["btnCheck", "btnInstall", "btnQuit", "chkAll", "btnBlockAdd", "btnBlockRemove"].forEach(id => $(id).disabled = true);
 }
@@ -421,10 +440,10 @@ function showNoServer() {
     const s = await api("/api/status?from=0");
     const items = toArr(s.items);
     if (s.running || items.length) {
-      packages = items.map(i => ({ id: i.id, name: i.name, version: "", available: "", source: "" }));
+      packages = items.map(i => ({ id: i.id, name: i.name, version: i.version || "", available: i.available || "", source: i.source || "" }));
       $("logWrap").style.display = "block";
       logFrom = 0; $("log").textContent = "";
-      if (s.running) { setBusy(true); render(); setBusy(true); }
+      setBusy(true); render(); setBusy(true);   // Pakete des letzten Durchlaufs zeigen, Status liefert poll()
       poll();   // lädt das Protokoll; ist die Installation fertig, startet poll() anschließend die Suche
       return;
     }

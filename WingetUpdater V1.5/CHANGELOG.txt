@@ -4,6 +4,31 @@ WinGet Update-Center - Changelog
 Alle Aenderungen am Tool, neueste Version zuerst.
 
 
+V.1.5  (10.12.2026)
+-------------------
+Neu
+- Hinweis bei unbekannten Versionen: Statt des rohen winget-Textes erscheint
+  "1 Programm mit unbekannter installierter Version gefunden" mit dem Button
+  "Anzeigen" (setzt die Option "Unbekannte Versionen einbeziehen" und sucht neu).
+  Die leere Tabelle zeigt dann "Keine Updates mit bekannter Version" statt
+  "Alles aktuell".
+- Blockliste nach Paket-ID: Eintraege werden mit der ID gespeichert (z. B.
+  Mozilla.Firefox) und greifen auch, wenn winget den Namen kuerzt oder aendert.
+  Bestehende Eintraege mit Namen funktionieren weiter und werden beim naechsten
+  Treffer automatisch auf die ID umgestellt. Manuell kann man ID oder Name eingeben.
+- Die jeweils naechste Aktion ist hervorgehoben: ohne Auswahl "Nach Updates suchen",
+  mit Auswahl "Ausgewaehlte installieren".
+
+Behoben
+- Ohne blocklist.json startet das Tool jetzt mit einer leeren Blockliste
+  (bisher mit einem Beispiel-Eintrag).
+- Hinweis "Nicht verbunden" nennt den Port nur noch als Beispiel (Start mit -Port moeglich).
+- Updates mit Administratorrechten funktionieren auch, wenn der Benutzerordner
+  ein Apostroph enthaelt (z. B. O'Neil).
+- Der Hintergrund-Prozess fuer Installationen wird nach jedem Durchlauf freigegeben.
+- Nach Neuladen der Seite mit offenen Entscheidungen zeigt die Tabelle wieder die Pakete.
+
+
 V.1.4.3  (03.12.2026)
 ---------------------
 Behoben

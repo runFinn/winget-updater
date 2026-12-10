@@ -1,4 +1,4 @@
-WinGet Update-Center  V.1.4.3
+WinGet Update-Center  V.1.5
 =============================
 
 Kleines Tool fuer Windows 10/11, das installierte Programme ueber winget auf
@@ -58,11 +58,16 @@ BEDIENUNG
   Version winget nicht ermitteln kann (entspricht --include-unknown).
   Nach dem Umschalten erscheint ein Hinweis, dass die Liste nicht mehr aktuell ist;
   mit "Nach Updates suchen" wird sie passend zur Option neu geladen.
+  Gibt es solche Programme, erscheint ueber der Tabelle ein Hinweis mit dem Button
+  "Anzeigen", der die Option einschaltet und neu sucht.
   Hinweis: Pakete mit "(nur entfernen)" im Namen lassen sich von winget oft nicht
   sauber aktualisieren. Solche Eintraege am besten auf die Blockliste setzen.
 - "Still installieren": Installer laufen ohne eigene Fenster (entspricht --silent).
 - Blockliste: Mit "Zur Blockliste hinzufuegen" / "Von Blockliste entfernen" lassen sich
-  Pakete dauerhaft aus- bzw. wieder einblenden. Gespeichert wird in blocklist.json.
+  Pakete dauerhaft aus- bzw. wieder einblenden. Gespeichert wird in blocklist.json,
+  und zwar die Paket-ID (z. B. Mozilla.Firefox) - so greift der Eintrag auch, wenn
+  sich der Name aendert. Manuell kann man eine ID oder einen Namen eingeben;
+  Namen werden beim ersten Treffer automatisch auf die ID umgestellt.
 
 
 BEENDEN
@@ -97,6 +102,8 @@ SICHERHEIT
 VERSIONEN
 ---------
 (Ausfuehrlich in CHANGELOG.txt)
+V.1.5   Hinweis mit "Anzeigen" bei unbekannten Versionen, Blockliste nach Paket-ID,
+        hervorgehobene naechste Aktion, mehrere kleine Fehler behoben.
 V.1.4.3 Formatierungen vereinheitlicht (Zeilenenden der Lizenzdatei im GitHub-Projekt).
 V.1.4.2 Formatierungen korrigiert (einheitliche Windows-Zeilenenden in den Programmdateien).
 V.1.4.1 Fehler behoben: Bei mehreren noetigen Entscheidungen verschwand das Feld nach
