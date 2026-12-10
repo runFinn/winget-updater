@@ -76,7 +76,10 @@ Mehr nicht: Das Tool nutzt das in Windows enthaltene PowerShell und deinen norma
 
 | Version | Highlights | Download |
 |---|---|---|
-| **V1.4.3** | Formatierungen vereinheitlicht (Zeilenenden der Lizenzdatei) | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.3) || V1.4.2 | Formatierungen korrigiert (einheitliche Windows-Zeilenenden) | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.2) || V1.4.1 | Fehlerbehebung: Alle Entscheidungen lassen sich sofort treffen, auch während ein Update läuft | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.1) || V1.4 | Hinweis mit „Update abbrechen“ / „Update fortsetzen“ bei bekannten Update-Problemen, verständliche Fehlertexte | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4) |
+| **V1.4.3** | Formatierungen vereinheitlicht (Zeilenenden der Lizenzdatei) | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.3) |
+| V1.4.2 | Formatierungen korrigiert (einheitliche Windows-Zeilenenden) | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.2) |
+| V1.4.1 | Fehlerbehebung: Alle Entscheidungen lassen sich sofort treffen, auch während ein Update läuft | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.1) |
+| V1.4 | Hinweis mit „Update abbrechen“ / „Update fortsetzen“ bei bekannten Update-Problemen, verständliche Fehlertexte | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4) |
 | V1.3 | Installationsprotokoll bleibt nach Neuladen der Seite sichtbar | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.3) |
 | V1.2 | Programme mit unbekannter Version lassen sich installieren | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.2) |
 | V1.1 | Hinweis, wenn die Option „Unbekannte Versionen“ geändert wurde | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.1) |
