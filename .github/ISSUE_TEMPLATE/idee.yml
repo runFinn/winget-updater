@@ -1,0 +1,33 @@
+name: 💡 Idee vorschlagen
+description: Vorschlag für eine neue Funktion oder Verbesserung.
+title: "[Idee] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deinen Vorschlag! Bitte prüfe vorher, ob es dazu schon ein [Issue](https://github.com/runFinn/winget-updater/issues) gibt.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+      description: Was stört dich oder fehlt dir bisher?
+    validations:
+      required: true
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Wie stellst du dir die Lösung vor?
+      description: Zum Beispiel neuer Button, neue Option, anderer Ablauf.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativen
+    attributes:
+      label: Alternativen
+      description: Hast du andere Lösungen oder Umgehungen ausprobiert?
+  - type: textarea
+    id: bilder
+    attributes:
+      label: Skizzen oder Screenshots
+      description: Optional – Bilder einfach hier hineinziehen.

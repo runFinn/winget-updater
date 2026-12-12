@@ -112,6 +112,10 @@ Neue Funktionen erhöhen die zweite Stelle (V1.5), reine Fehlerbehebungen bekomm
 winget-updater/
 ├── README.md
 ├── LICENSE
+├── CONTRIBUTING.md                         Mitmachen: Fehler melden, Ideen, Pull Requests
+├── CODE_OF_CONDUCT.md                      Verhaltenskodex
+├── SECURITY.md                             Sicherheitslücken vertraulich melden
+├── .github/                                Vorlagen für Issues und Pull Requests
 ├── docs/                                   Bilder für diese Seite
 └── WingetUpdater V1.5.1/                   immer die aktuelle Version
     ├── Start-WingetUpdater.cmd             Startdatei
@@ -139,6 +143,8 @@ winget-updater/
 | Desktop-Verknüpfung geht nicht mehr | Der Ordner wurde verschoben: `Desktop-Verknuepfung-erstellen.cmd` erneut ausführen. |
 
 Die ausführliche Anleitung liegt als `LIESMICH.txt` in jedem Download.
+
+Fehler gefunden oder eine Idee? Gern als [Issue](https://github.com/runFinn/winget-updater/issues/new/choose) – Details in [CONTRIBUTING.md](CONTRIBUTING.md). Sicherheitslücken bitte vertraulich melden, siehe [SECURITY.md](SECURITY.md).
 
 ---
 

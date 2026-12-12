@@ -1,0 +1,60 @@
+name: 🐞 Fehler melden
+description: Etwas funktioniert nicht wie erwartet.
+title: "[Fehler] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deine Meldung! Bitte prüfe vorher, ob es dazu schon ein [Issue](https://github.com/runFinn/winget-updater/issues) gibt.
+        **Sicherheitslücken bitte nicht hier melden**, sondern wie in der [Sicherheitsrichtlinie](https://github.com/runFinn/winget-updater/blob/main/SECURITY.md) beschrieben.
+  - type: input
+    id: version
+    attributes:
+      label: Version des Tools
+      description: Steht oben neben dem Titel, z. B. V.1.5.1
+      placeholder: V.1.5.1
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows-Version
+      options:
+        - Windows 11
+        - Windows 10
+        - Andere
+    validations:
+      required: true
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe den Fehler und die genaue Meldung.
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Wie lässt sich der Fehler nachstellen?
+      placeholder: |
+        1. Tool starten
+        2. …
+        3. Fehler erscheint
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was hättest du erwartet?
+  - type: textarea
+    id: protokoll
+    attributes:
+      label: Ausgabe aus dem Installationsprotokoll oder der Konsole
+      description: Falls vorhanden. Bitte persönliche Daten (z. B. Benutzername in Pfaden) unkenntlich machen.
+      render: text
+  - type: textarea
+    id: bilder
+    attributes:
+      label: Screenshots
+      description: Optional – Bilder einfach hier hineinziehen.

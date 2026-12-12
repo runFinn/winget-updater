@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Sicherheitslücke melden
+    url: https://github.com/runFinn/winget-updater/security/advisories/new
+    about: Bitte vertraulich melden, nicht in einem öffentlichen Issue.
+  - name: 📖 Anleitung und häufige Probleme
+    url: https://github.com/runFinn/winget-updater#-probleme
+    about: Lösungen für häufige Meldungen wie „Port belegt“ oder „Nicht verbunden“.
