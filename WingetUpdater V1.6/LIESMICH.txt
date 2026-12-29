@@ -1,5 +1,5 @@
-WinGet Update-Center  V.1.5.1
-=============================
+WinGet Update-Center  V.1.6
+===========================
 
 Kleines Tool fuer Windows 10/11, das installierte Programme ueber winget auf
 Updates prueft, sie im Browser als Uebersicht anzeigt und ausgewaehlte Updates
@@ -51,6 +51,9 @@ BEDIENUNG
   Fortgesetzte Updates werden nacheinander abgearbeitet.
   Andere Fehler werden im Protokoll mit Erklaerung angezeigt; der Text erscheint
   auch, wenn man mit der Maus auf "Fehler" zeigt.
+- Waehrend eines Updates zeigt die Spalte "Status" die Laufzeit (z. B. "laeuft ... 3:12").
+  Dauert es laenger als eine Minute, erscheint ueber dem Protokoll ein Hinweis: Bei
+  grossen oder langsamen Downloads kommen mehrere Minuten lang keine neuen Zeilen.
 - Nach der Installation (und allen Entscheidungen) wird automatisch erneut gesucht.
 - Das Installationsprotokoll bleibt danach stehen (auch nach Neuladen der Seite) und
   wird erst beim Start der naechsten Installation geleert.
@@ -102,6 +105,8 @@ SICHERHEIT
 VERSIONEN
 ---------
 (Ausfuehrlich in CHANGELOG.txt)
+V.1.6   Laufzeit je Update und Hinweis bei langen Downloads; neutrale Meldung statt
+        roter Fehlermeldung, wenn der Browser die Verbindung trennt.
 V.1.5.1 Fehler behoben: Hinweise unter "Zuletzt geprueft" wurden ungluecklich umbrochen.
 V.1.5   Hinweis mit "Anzeigen" bei unbekannten Versionen, Blockliste nach Paket-ID,
         hervorgehobene naechste Aktion, mehrere kleine Fehler behoben.

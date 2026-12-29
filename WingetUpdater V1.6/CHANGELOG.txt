@@ -4,6 +4,20 @@ WinGet Update-Center - Changelog
 Alle Aenderungen am Tool, neueste Version zuerst.
 
 
+V.1.6  (29.12.2026)
+-------------------
+Neu
+- Laufzeit je Update: In der Spalte "Status" zaehlt die Zeit mit, z. B.
+  "laeuft ... 3:12". Sie stimmt auch nach dem Neuladen der Seite.
+- Hinweis bei langen Updates: Laeuft ein Update laenger als eine Minute, steht
+  ueber dem Protokoll, wie lange es schon laeuft und dass bei grossen oder
+  langsamen Downloads mehrere Minuten lang keine neuen Zeilen erscheinen.
+
+Behoben
+- Trennt der Browser die Verbindung (z. B. beim Neuladen der Seite), steht im
+  Konsolenfenster ein neutraler Hinweis statt einer roten Fehlermeldung.
+
+
 V.1.5.1  (10.12.2026)
 ---------------------
 Behoben

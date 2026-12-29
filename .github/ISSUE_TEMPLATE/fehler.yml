@@ -12,8 +12,8 @@ body:
     id: version
     attributes:
       label: Version des Tools
-      description: Steht oben neben dem Titel, z. B. V.1.5.1
-      placeholder: V.1.5.1
+      description: Steht oben neben dem Titel, z. B. V.1.6
+      placeholder: V.1.6
     validations:
       required: true
   - type: dropdown

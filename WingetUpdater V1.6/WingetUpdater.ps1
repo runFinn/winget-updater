@@ -1,5 +1,5 @@
 ﻿<#
-  WinGet Update-Center  V.1.5.1
+  WinGet Update-Center  V.1.6
   Startet einen lokalen Webserver (nur localhost), zeigt verfuegbare winget-Updates
   im Browser an und installiert ausgewaehlte Updates nach Bestaetigung.
 
@@ -23,7 +23,7 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 $Root   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Token  = [guid]::NewGuid().ToString('N')     # schuetzt die API vor fremden Webseiten (CSRF)
 $Prefix = "http://localhost:$Port/"
-$Version = 'V.1.5.1'   # wird in Konsole und Oberflaeche angezeigt
+$Version = 'V.1.6'   # wird in Konsole und Oberflaeche angezeigt
 
 # ---------------------------------------------------------------- Blockliste
 # Pakete, die nicht angezeigt werden. Gespeichert in blocklist.json neben dem Skript, bearbeitbar ueber die Oberflaeche.
@@ -254,6 +254,7 @@ $UpgradeScript = {
             $item = $job.item; $mode = $job.mode
             # Abbruch waehrend eines laufenden Updates: nur Protokollzeile, damit sie nicht mitten in dessen Ausgabe landet
             if ($mode -eq 'note') { Add-Log "=== $($item.name) ($($item.id)): Update abgebrochen ==="; Add-Log ''; continue }
+            $item.startedAt = [DateTime]::UtcNow   # vor dem Status setzen, daraus entsteht die Laufzeitanzeige
             $item.status = 'running'; $item.fix = $null; $item.errorText = ''
             $title = switch ($mode) { 'reinstall' { 'Neuinstallation' } 'elevate' { 'Update mit Administratorrechten' } 'retry' { 'Update, erneuter Versuch' } default { '' } }
             Add-Log ("=== $($item.name) ($($item.id))" + $(if ($title) { " - $title" }) + ' ===')
@@ -335,7 +336,7 @@ function Close-Worker {
 function Start-Upgrade($pkgs, [bool]$silent) {
     $State.items = @($pkgs | ForEach-Object {
         [hashtable]::Synchronized(@{ id = $_.id; name = $_.name; source = $_.source; version = "$($_.version)"; available = "$($_.available)"; explicit = [bool]$_.explicit; unknown = ("$($_.version)" -notmatch '^\d')
-                                     status = 'pending'; exitCode = $null; fix = $null; errorText = '' })
+                                     status = 'pending'; exitCode = $null; fix = $null; errorText = ''; startedAt = $null })
     })
     $State.log.Clear()
     $State.silent = $silent
@@ -349,8 +350,14 @@ function Send-Response($ctx, [int]$code, [string]$body, [string]$type = 'applica
     $ctx.Response.ContentType = $type
     $ctx.Response.Headers.Add('Cache-Control', 'no-store')
     $ctx.Response.ContentLength64 = $bytes.Length
-    $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-    $ctx.Response.OutputStream.Close()
+    try {
+        $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+        $ctx.Response.OutputStream.Close()
+    } catch [Net.HttpListenerException] {
+        # Browser hat die Verbindung getrennt, z. B. weil die Seite waehrend der Suche neu geladen wurde
+        Write-Host "$(Get-Date -f HH:mm:ss)  Seite wurde neu geladen oder geschlossen - Antwort verworfen." -ForegroundColor DarkGray
+        try { $ctx.Response.Abort() } catch { }
+    }
 }
 function Send-Json($ctx, $obj, [int]$code = 200) { Send-Response $ctx $code (ConvertTo-Json -InputObject $obj -Depth 6 -Compress) }
 function Read-Body($ctx) {
@@ -430,7 +437,8 @@ try {
                     $log = @($State.log.ToArray())
                     $newLines = @()
                     if ($from -lt $log.Count) { $newLines = @($log[$from..($log.Count - 1)]) }
-                    $statusItems = @($State.items | ForEach-Object { @{ id = $_.id; name = $_.name; version = $_.version; available = $_.available; source = $_.source; status = $_.status; exitCode = $_.exitCode; fix = $_.fix; errorText = $_.errorText } })
+                    $statusItems = @($State.items | ForEach-Object { @{ id = $_.id; name = $_.name; version = $_.version; available = $_.available; source = $_.source; status = $_.status; exitCode = $_.exitCode; fix = $_.fix; errorText = $_.errorText
+                        elapsed = $(if ($_.status -eq 'running' -and $_.startedAt) { [int][math]::Floor(([DateTime]::UtcNow - $_.startedAt).TotalSeconds) } else { $null }) } })
                     Send-Json $ctx @{
                         running = [bool]$State.running
                         items   = $statusItems

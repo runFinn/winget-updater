@@ -5,7 +5,7 @@
 Das WinGet Update-Center zeigt dir im Browser übersichtlich an, für welche installierten Programme es neue Versionen gibt. Du wählst aus, was aktualisiert werden soll, bestätigst – und das Tool erledigt den Rest über den Windows-Paketmanager [winget](https://learn.microsoft.com/de-de/windows/package-manager/winget/).
 Kein Tippen von Befehlen in der Eingabeaufforderung mehr, keine Installation zusätzlicher Software.
 
-<picture><img src="https://img.shields.io/badge/Version-1.5.1-2563eb" alt="Version"></picture>
+<picture><img src="https://img.shields.io/badge/Version-1.6-2563eb" alt="Version"></picture>
 <picture><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4" alt="Windows"></picture>
 <picture><img src="https://img.shields.io/badge/PowerShell-5.1-5391fe" alt="PowerShell"></picture>
 <picture><img src="https://img.shields.io/badge/Installation-nicht%20n%C3%B6tig-15803d" alt="Installation"></picture>
@@ -35,7 +35,7 @@ WinGet Update-Center shows available updates for your installed Windows programs
 | 🔍 **Automatische Suche** | Beim Start wird sofort nach Updates gesucht – Ergebnis als übersichtliche Tabelle mit installierter und verfügbarer Version. |
 | ✅ **Installieren nur nach Bestätigung** | Updates per Häkchen auswählen, im Dialog bestätigen. Nichts passiert ungefragt. |
 | 🤫 **Stille Installation** | Installer laufen auf Wunsch ohne eigene Fenster (`--silent`). |
-| 📋 **Installationsprotokoll** | Status je Paket (wartet / läuft / aktualisiert / Fehler) und vollständige Ausgabe von winget – bleibt auch nach Neuladen der Seite erhalten. |
+| 📋 **Installationsprotokoll** | Status je Paket (wartet / läuft / aktualisiert / Fehler) mit Laufzeit und vollständige Ausgabe von winget – bleibt auch nach Neuladen der Seite erhalten. |
 | 🛟 **Hilfe bei Problemen** | Scheitert ein Update an einem bekannten Problem (z. B. andere Installationsart, Programm läuft noch), erklärt das Tool die Ursache und bietet „Update abbrechen“ oder „Update fortsetzen“ an. |
 | 🔁 **Erneute Suche danach** | Nach der Installation wird automatisch neu gesucht, damit du sofort siehst, was noch offen ist. |
 | 🙈 **Blockliste** | Pakete, die du nicht aktualisieren willst, kannst du dauerhaft ausblenden – und jederzeit wieder einblenden. Gespeichert wird die Paket-ID, damit der Eintrag auch bei geändertem Namen greift. |
@@ -93,7 +93,8 @@ Mehr nicht: Das Tool nutzt das in Windows enthaltene PowerShell und deinen norma
 
 | Version | Highlights | Download |
 |---|---|---|
-| **V1.5.1** | Fehlerbehebung: Hinweise unter „Zuletzt geprüft“ werden sauber umbrochen | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.5.1) |
+| **V1.6** | Laufzeit je Update, Hinweis bei langen Downloads, neutrale Meldung bei getrennter Browser-Verbindung | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.6) |
+| V1.5.1 | Fehlerbehebung: Hinweise unter „Zuletzt geprüft“ werden sauber umbrochen | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.5.1) |
 | V1.5 | Hinweis mit „Anzeigen“ bei unbekannten Versionen, Blockliste nach Paket-ID, hervorgehobene nächste Aktion, kleine Fehler behoben | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.5) |
 | V1.4.1 | Fehlerbehebung: Alle Entscheidungen lassen sich sofort treffen, auch während ein Update läuft | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4.1) |
 | V1.4 | Hinweis mit „Update abbrechen“ / „Update fortsetzen“ bei bekannten Update-Problemen, verständliche Fehlertexte | [Release](https://github.com/runFinn/winget-updater/releases/tag/v1.4) |
@@ -117,7 +118,7 @@ winget-updater/
 ├── SECURITY.md                             Sicherheitslücken vertraulich melden
 ├── .github/                                Vorlagen für Issues und Pull Requests
 ├── docs/                                   Bilder für diese Seite
-└── WingetUpdater V1.5.1/                   immer die aktuelle Version
+└── WingetUpdater V1.6/                     immer die aktuelle Version
     ├── Start-WingetUpdater.cmd             Startdatei
     ├── Desktop-Verknuepfung-erstellen.cmd  legt die Desktop-Verknüpfung an
     ├── WingetUpdater.ps1                   lokaler Server, ruft winget auf
@@ -128,7 +129,7 @@ winget-updater/
     └── CHANGELOG.txt                       Änderungen je Version
 ```
 
-Ältere Versionen liegen nicht als eigene Ordner im Projekt, sondern als **Tags** (`v1.0` … `v1.5.1`) und als ZIP auf den [Release-Seiten](https://github.com/runFinn/winget-updater/releases).
+Ältere Versionen liegen nicht als eigene Ordner im Projekt, sondern als **Tags** (`v1.0` … `v1.6`) und als ZIP auf den [Release-Seiten](https://github.com/runFinn/winget-updater/releases).
 
 ---
 

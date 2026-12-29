@@ -64,6 +64,7 @@
   .decision .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
   #logWrap { margin-top: 18px; display: none; }
   #logWrap h2 { font-size: 15px; margin: 0; }
+  #logHint { padding: 10px 14px; border-bottom: 1px solid var(--line); }
   #log { margin: 0; background: var(--code); color: var(--code-text); padding: 14px; border-radius: 0 0 10px 10px;
          max-height: 380px; overflow: auto; font: 12.5px/1.5 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; }
   .spinner { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
@@ -129,6 +130,7 @@
 
   <section class="panel" id="logWrap">
     <div class="toolbar"><h2>Installationsprotokoll</h2><span class="spacer"></span><span id="logState" class="sub"></span></div>
+    <div id="logHint" class="sub" hidden></div>
     <pre id="log"></pre>
   </section>
 </main>
@@ -191,6 +193,9 @@ async function api(path, opts = {}) {
 const toArr = v => v == null ? [] : Array.isArray(v) ? v : (typeof v === "object" && !Object.keys(v).length ? [] : [v]);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const statusLabel = { pending: "wartet", running: "läuft …", ok: "aktualisiert", error: "Fehler", decision: "Entscheidung nötig", cancelled: "abgebrochen" };
+
+// Sekunden als Laufzeit, z. B. 3:07
+const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 function showMsg(t) { const m = $("msg"); m.textContent = t || ""; m.style.display = t ? "block" : "none"; }
 function selected() { return [...document.querySelectorAll(".pkg:checked")].map(c => c.value); }
@@ -301,7 +306,7 @@ async function poll() {
     s.items.forEach(it => {
       statusById[it.id] = it.status;
       const cell = document.querySelector(`[data-status="${CSS.escape(it.id)}"]`);
-      if (cell) { cell.className = "status s-" + it.status; cell.textContent = statusLabel[it.status] || it.status; cell.title = it.errorText || ""; }
+      if (cell) { cell.className = "status s-" + it.status; cell.textContent = (statusLabel[it.status] || it.status) + (it.elapsed != null ? " " + fmtTime(it.elapsed) : ""); cell.title = it.errorText || ""; }
     });
     const count = st => s.items.filter(i => i.status === st).length;
     const done = s.items.length - count("pending") - count("running");
@@ -311,6 +316,10 @@ async function poll() {
     if (open.length) summary += ` · ${open.length} ${open.length === 1 ? "wartet" : "warten"} auf deine Entscheidung`;
     const waiting = open.length ? ` · ${open.length} ${open.length === 1 ? "wartet" : "warten"} auf deine Entscheidung` : "";
     $("logState").innerHTML = s.running ? `<span class="spinner"></span>&nbsp; ${done} / ${s.items.length} erledigt${esc(waiting)}` : esc(summary);
+    // Bei langen Downloads schreibt winget nichts ins Protokoll -> erklären, damit es nicht wie ein Stillstand wirkt
+    const slow = s.running && s.items.find(i => i.status === "running" && i.elapsed >= 60);
+    $("logHint").hidden = !slow;
+    if (slow) $("logHint").textContent = `${slow.name} läuft seit ${fmtTime(slow.elapsed)} Minuten. Große oder langsame Downloads können mehrere Minuten dauern – so lange erscheinen im Protokoll keine neuen Zeilen.`;
     renderDecisions(open);   // bleibt auch während eines laufenden Updates sichtbar
     if (s.running) setTimeout(poll, 1000);
     else {
